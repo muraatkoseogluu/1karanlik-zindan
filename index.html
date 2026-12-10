@@ -858,7 +858,161 @@ const Save = {
   },
 
   // Oyun içinden her karede çağrılır: 5 sn'de bir otomatik kayıt
-  tick(dt) { if ((this.timer += dt) >= 5) { this.timer = 0; this.write(); } }
+  tick(dt) { Feedback.tick(dt); if ((this.timer += dt) >= 5) { this.timer = 0; this.write(); Feedback.save(); } }
+};
+
+// ===== js/core/feedback.js =====
+// Test oyuncuları için: "Görüş bildir" ve "Oyunu paylaş".
+// Görüş penceresi HTML ile çizilir (telefon klavyesiyle yazı yazılabilsin diye). Gönder'e basınca telefonun
+// paylaşım menüsü açılır (WhatsApp, Mesajlar...), oyuncu mesajı oyun sahibine yollar. Sunucu yok, veri toplanmaz.
+// Mesaja oyun bilgileri de eklenir: sınıf, seviye, bölüm, ölüm sayısı, oynama süresi, cihaz.
+const GAME_VERSION = '0.14.0';
+
+const FB_TXT = {
+  tr: { title: 'Görüş bildir', rate: 'Oyunu kaç yıldız verirsin?', pick: 'Sana uyanları seç:',
+    tags: ['Eğlenceli', 'Çok zor', 'Çok kolay', 'Takılıyor / yavaş', 'Kontroller zor', 'Görüntü güzel', 'Sıkıcı', 'Hata buldum'],
+    note: 'Yorumun (ne beğendin, ne değişmeli?)', send: 'Gönder', cancel: 'Vazgeç',
+    copied: 'Mesaj kopyalandı. WhatsApp veya Mesajlar\'a yapıştırıp oyunun sahibine gönder.',
+    manual: 'Aşağıdaki yazıyı seçip kopyala ve oyunun sahibine gönder:',
+    head: 'Karanlık Zindan - görüş', stars: 'Puan', chose: 'Seçimler', comment: 'Yorum',
+    info: 'Oyun bilgisi', deaths: 'ölüm', minutes: 'dk oynadı', lv: 'Sv', zone: 'Bölüm',
+    feedback: 'Görüş bildir', share: 'Oyunu paylaş',
+    shareText: 'Karanlık Zindan\'ı dene! iPhone\'da Safari ile aç, Paylaş > Ana Ekrana Ekle ile tam ekran oyna.',
+    linkCopied: 'Oyun bağlantısı kopyalandı, mesajla gönderebilirsin.' },
+  en: { title: 'Send feedback', rate: 'How many stars would you give?', pick: 'Pick what fits:',
+    tags: ['Fun', 'Too hard', 'Too easy', 'Laggy / slow', 'Hard controls', 'Looks great', 'Boring', 'Found a bug'],
+    note: 'Your comment (what did you like, what should change?)', send: 'Send', cancel: 'Cancel',
+    copied: 'Message copied. Paste it into WhatsApp or Messages and send it to the game owner.',
+    manual: 'Select and copy the text below, then send it to the game owner:',
+    head: 'Dark Dungeon - feedback', stars: 'Rating', chose: 'Picked', comment: 'Comment',
+    info: 'Game info', deaths: 'deaths', minutes: 'min played', lv: 'Lv', zone: 'Area',
+    feedback: 'Send feedback', share: 'Share game',
+    shareText: 'Try Dark Dungeon! On iPhone open it in Safari, then Share > Add to Home Screen for fullscreen.',
+    linkCopied: 'Game link copied, send it in a message.' },
+  de: { title: 'Feedback senden', rate: 'Wie viele Sterne gibst du?', pick: 'Wähle, was passt:',
+    tags: ['Macht Spaß', 'Zu schwer', 'Zu leicht', 'Ruckelt / langsam', 'Steuerung schwer', 'Sieht toll aus', 'Langweilig', 'Fehler gefunden'],
+    note: 'Dein Kommentar (was gefällt, was sollte anders sein?)', send: 'Senden', cancel: 'Abbrechen',
+    copied: 'Nachricht kopiert. In WhatsApp oder Nachrichten einfügen und an den Spielbesitzer senden.',
+    manual: 'Text unten markieren, kopieren und an den Spielbesitzer senden:',
+    head: 'Dunkles Verlies - Feedback', stars: 'Bewertung', chose: 'Gewählt', comment: 'Kommentar',
+    info: 'Spielinfo', deaths: 'Tode', minutes: 'Min gespielt', lv: 'St', zone: 'Bereich',
+    feedback: 'Feedback senden', share: 'Spiel teilen',
+    shareText: 'Probier Dunkles Verlies! Auf dem iPhone in Safari öffnen, dann Teilen > Zum Home-Bildschirm.',
+    linkCopied: 'Spiel-Link kopiert, schick ihn per Nachricht.' }
+};
+const fbt = k => (FB_TXT[LANG] || FB_TXT.tr)[k];
+
+const Feedback = {
+  KEY: 'kz-stats',
+  stats: null,
+  load() {
+    if (this.stats) return this.stats;
+    try { this.stats = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+    if (!this.stats || typeof this.stats.time !== 'number') this.stats = { time: 0, deaths: 0 };
+    return this.stats;
+  },
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.stats)); } catch (e) {} },
+  tick(dt) { this.load().time += dt; },          // Save.tick içinden (oyun oynanırken)
+  death() { this.load().deaths++; this.save(); },  // oyuncu ölünce
+
+  device() {
+    const u = navigator.userAgent;
+    if (/iPhone/.test(u)) return 'iPhone'; if (/iPad/.test(u)) return 'iPad'; if (/Android/.test(u)) return 'Android';
+    return /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Diğer';
+  },
+
+  // Telefonun paylaşım menüsü; yoksa panoya kopyala; o da olmazsa metni göster
+  async deliver(data, onFallback) {
+    try { if (navigator.share) { await navigator.share(data); return 'shared'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+    const txt = [data.text, data.url].filter(Boolean).join('\n');
+    try { await navigator.clipboard.writeText(txt); return 'copied'; } catch (e) {}
+    onFallback(txt); return 'manual';
+  },
+
+  shareGame() {
+    this.deliver({ title: 'Karanlık Zindan', text: fbt('shareText'), url: location.href.split('#')[0] },
+      txt => this.notice(fbt('manual'), txt)).then(r => { if (r === 'copied') this.notice(fbt('linkCopied')); });
+  },
+
+  // Basit bilgi kutusu (isteğe bağlı kopyalanacak metinle)
+  notice(msg, txt) {
+    const box = this.overlay();
+    box.inner.innerHTML = `<div class="fb-h">${msg}</div>` + (txt ? `<textarea class="fb-ta" readonly rows="7"></textarea>` : '') +
+      `<div class="fb-row"><button class="fb-b fb-main">OK</button></div>`;
+    if (txt) box.inner.querySelector('textarea').value = txt;
+    box.inner.querySelector('.fb-main').onclick = () => box.close();
+  },
+
+  // Ortak koyu/altın pencere (oyun tarzında)
+  overlay() {
+    if (!document.getElementById('fb-css')) {
+      const st = document.createElement('style'); st.id = 'fb-css';
+      st.textContent = `
+        .fb-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;
+          font-family:${FONT};padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+        .fb-in{background:#17151d;border:2px solid #b8903c;box-shadow:0 0 0 2px #0b0a10,0 8px 30px #000;color:#e8e0cc;
+          width:min(440px,94vw);max-height:92vh;overflow:auto;padding:14px 16px;box-sizing:border-box}
+        .fb-h{color:#f0cf72;font-size:18px;text-align:center;margin:2px 0 10px}
+        .fb-l{color:#a89c80;font-size:13px;margin:10px 0 6px}
+        .fb-st{display:flex;justify-content:center;gap:6px}
+        .fb-st span{font-size:32px;color:#3a3446;cursor:pointer;user-select:none}
+        .fb-st span.on{color:#ffd23f}
+        .fb-tags{display:flex;flex-wrap:wrap;gap:6px}
+        .fb-tag{border:1px solid #5a421c;background:#221e2a;color:#e8e0cc;padding:6px 9px;font:inherit;font-size:13px}
+        .fb-tag.on{border-color:#f0cf72;background:#4a3a18;color:#fff}
+        .fb-ta{width:100%;box-sizing:border-box;background:#0f0d14;color:#fff;border:1px solid #5a421c;font:inherit;font-size:16px;padding:8px}
+        .fb-row{display:flex;gap:10px;justify-content:center;margin-top:12px}
+        .fb-b{font:inherit;font-size:16px;padding:9px 18px;background:#221e2a;color:#e8e0cc;border:2px solid #5a421c}
+        .fb-main{background:#5a2a1a;border-color:#f0cf72;color:#fff}`;
+      document.head.appendChild(st);
+    }
+    const bg = document.createElement('div'); bg.className = 'fb-bg';
+    const inner = document.createElement('div'); inner.className = 'fb-in';
+    bg.appendChild(inner); document.body.appendChild(bg);
+    // oyun dokunmaları yakalamasın; Phaser klavyesi kapatılır (yoksa W, Q, ok tuşları yazılamaz)
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => bg.addEventListener(ev, e => e.stopPropagation()));
+    const kb = typeof game !== 'undefined' && game.input && game.input.keyboard;
+    if (kb) kb.enabled = false;
+    return { inner, close: () => { bg.remove(); if (kb && !document.querySelector('.fb-bg')) kb.enabled = true; } };
+  },
+
+  // Görüş penceresi
+  open() {
+    const s = this.load(), box = this.overlay();
+    let stars = 0; const tags = new Set();
+    box.inner.innerHTML = `
+      <div class="fb-h">${fbt('title')}</div>
+      <div class="fb-l">${fbt('rate')}</div>
+      <div class="fb-st">${[1, 2, 3, 4, 5].map(i => `<span data-i="${i}">★</span>`).join('')}</div>
+      <div class="fb-l">${fbt('pick')}</div>
+      <div class="fb-tags">${fbt('tags').map((x, i) => `<button class="fb-tag" data-i="${i}">${x}</button>`).join('')}</div>
+      <div class="fb-l">${fbt('note')}</div>
+      <textarea class="fb-ta" rows="4" maxlength="1500"></textarea>
+      <div class="fb-row"><button class="fb-b fb-x">${fbt('cancel')}</button><button class="fb-b fb-main">${fbt('send')}</button></div>`;
+    const q = sel => box.inner.querySelectorAll(sel);
+    q('.fb-st span').forEach(sp => sp.onclick = () => {
+      stars = +sp.dataset.i; q('.fb-st span').forEach(o => o.classList.toggle('on', +o.dataset.i <= stars));
+    });
+    q('.fb-tag').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; tags.has(i) ? tags.delete(i) : tags.add(i); b.classList.toggle('on', tags.has(i));
+    });
+    box.inner.querySelector('.fb-x').onclick = () => box.close();
+    box.inner.querySelector('.fb-main').onclick = () => {
+      this.save();
+      const note = box.inner.querySelector('textarea').value.trim();
+      const lines = [fbt('head'),
+        `${fbt('stars')}: ${stars ? '★'.repeat(stars) + '☆'.repeat(5 - stars) : '-'}`,
+        `${fbt('chose')}: ${[...tags].map(i => fbt('tags')[i]).join(', ') || '-'}`,
+        `${fbt('comment')}: ${note || '-'}`,
+        '---',
+        `${fbt('info')}: ${t('hero_' + CHAR)}, ${fbt('lv')} ${State.level}, ${fbt('zone')} ${State.zone + 1}, ` +
+        `${s.deaths} ${fbt('deaths')}, ${Math.round(s.time / 60)} ${fbt('minutes')}, ${this.device()}, v${GAME_VERSION}`];
+      const text = lines.join('\n');
+      box.close();
+      this.deliver({ title: fbt('head'), text }, txt => this.notice(fbt('manual'), txt))
+        .then(r => { if (r === 'copied') this.notice(fbt('copied')); });
+    };
+  }
 };
 
 // ===== js/scenes/boot-enemies.js =====
@@ -1668,7 +1822,7 @@ class GameScene extends Phaser.Scene {
     dmg = Math.max(1, Math.round(dmg * (1 - def / (def + BAL.defK))));
     State.hp -= dmg; this.p.hurt = 0.12; this.p.sprite.setTint(0xff5555);
     this.floatText(this.p.x, this.p.y, '-' + dmg, '#ff6666');
-    if (State.hp <= 0) { State.hp = 0; State.dead = true; this.p.sprite.setAlpha(0.4); }
+    if (State.hp <= 0) { State.hp = 0; State.dead = true; this.p.sprite.setAlpha(0.4); Feedback.death(); }
   }
 
   // ---------- Ana döngü ----------
@@ -2468,12 +2622,12 @@ class UIScene extends Phaser.Scene {
     uiPanel(g, X, T + 4, P, P, { noStuds: true, fill: 0x2a2232 });
     if (this.face.texture.key !== C.tex) this.face.setTexture(C.tex).setCrop(4, 0, 24, 24);
     this.face.setPosition(X - 8 + (P - 48) / 2, T + 4 + (P - 48) / 2 + 2);
-    const lvX = X + P, lvY = T + 4 + P;
+    const bx = X + P + 16, bw = Math.round(Math.min(L.w * 0.3, 190));   // dar ekranda rozet sağ üst düğmelere değmesin
+    const lvX = bx + bw + 16, lvY = T + 28;   // seviye rozeti: can barının sağında
     g.fillStyle(UIC.dark, 1).fillCircle(lvX, lvY, 12);
     g.fillStyle(UIC.gold, 1).fillCircle(lvX, lvY, 11);
     g.fillStyle(0x2a1a14, 1).fillCircle(lvX, lvY, 9);
     this.lvTx.setPosition(lvX, lvY).setText(String(State.level));
-    const bx = X + P + 16, bw = Math.round(Math.min(L.w * 0.34, 190));
     this.nameTx.setPosition(bx, T + 1).setText(t('hero_' + CHAR));
     const hmax = maxHpTotal(), mmax = maxMpTotal();
     uiBar(g, bx, T + 21, bw, 14, State.hp / hmax, 0xb4222a, 0x2a0c10);
@@ -2544,36 +2698,37 @@ class UIScene extends Phaser.Scene {
 }
 
 // ===== js/scenes/settings-menu.js =====
-// Ayarlar paneli: dil, ses, müzik, tam ekran, baştan başlat, kapat. ESC veya ⚙ ile açılır, oyun duraklar.
-// Tasarım koordinatları (merkez 0,0, panel 340x400); kamera zoom'u ile her ekrana sığar.
+// Ayarlar paneli: dil, ses, müzik, görüş bildir, oyunu paylaş, baştan başlat, kapat. ESC veya ⚙ ile açılır, oyun duraklar.
+// Tasarım koordinatları (merkez 0,0, panel 340x470); kamera zoom'u ile her ekrana sığar.
 class SettingsScene extends Phaser.Scene {
   constructor() { super('Settings'); }
   create() {
     this.add.rectangle(0, 0, 6000, 6000, 0x000000, 0.75).setInteractive();   // arkadaki oyuna dokunulmasın
     const g = this.add.graphics();
-    uiPanel(g, -170, -200, 340, 400, { header: 40 });
-    this.title = this.add.text(0, -180, '', ts(20, UIC.css.gold)).setOrigin(0.5);
+    uiPanel(g, -170, -235, 340, 470, { header: 40 });
+    this.title = this.add.text(0, -215, '', ts(20, UIC.css.gold)).setOrigin(0.5);
     // Tam ekran (tarayıcı izin veriyorsa). Asıl açma parmak kalkınca FS içinde yapılır.
     if (FS.supported()) {
-      const fb = new UIButton(this, 34, 28, '', 14, () => FS.request('toggle'));
-      fb.setPosition(140, -180);
-      this.add.image(140, -180, 'ui_full').setScale(0.75);
+      new UIButton(this, 34, 28, '', 14, () => FS.request('toggle')).setPosition(140, -215);
+      this.add.image(140, -215, 'ui_full').setScale(0.75);
     }
-    this.langLbl = this.add.text(0, -140, '', ts(14, UIC.css.dim)).setOrigin(0.5);
+    this.langLbl = this.add.text(0, -177, '', ts(14, UIC.css.dim)).setOrigin(0.5);
     this.langBtns = [['tr', 'Türkçe'], ['en', 'English'], ['de', 'Deutsch']].map(([code, label], i) => {
       const b = new UIButton(this, 96, 40, label, 15, () => { LANG = code; this.refresh(); });
-      b.setPosition((i - 1) * 104, -104); b.code = code;
+      b.setPosition((i - 1) * 104, -142); b.code = code;
       return b;
     });
-    const row = (y, fn) => new UIButton(this, 280, 42, '', 16, fn).setPosition(0, y);
-    this.sndBtn = row(-44, () => { Settings.sound = !Settings.sound; Sfx.play('attack'); this.refresh(); });
-    this.musBtn = row(10, () => { Settings.music = !Settings.music; Music.apply(); Sfx.play('attack'); this.refresh(); });
-    this.rstBtn = row(64, () => { // baştan başlat: kaydı siler, karakter seçimine döner
+    const row = (y, fn) => new UIButton(this, 280, 40, '', 16, fn).setPosition(0, y);
+    this.sndBtn = row(-88, () => { Settings.sound = !Settings.sound; Sfx.play('attack'); this.refresh(); });
+    this.musBtn = row(-40, () => { Settings.music = !Settings.music; Music.apply(); Sfx.play('attack'); this.refresh(); });
+    this.fbBtn = row(8, () => Feedback.open());          // test oyuncusu görüşü (feedback.js)
+    this.shBtn = row(56, () => Feedback.shareGame());    // oyun bağlantısını paylaş
+    this.rstBtn = row(104, () => { // baştan başlat: kaydı siler, karakter seçimine döner
       Save.clear(); Settings.open = false; Controls.x = 0; Controls.y = 0; Controls.attack = false; Controls.special = false;
       this.scene.stop('UI'); this.scene.stop('Game'); this.scene.start('Char');
     });
-    this.closeBtn = row(142, () => toggleSettings(this));
-    this.add.graphics().fillStyle(UIC.goldDark, 1).fillRect(-140, 103, 280, 1);
+    this.closeBtn = row(185, () => toggleSettings(this));
+    this.add.graphics().fillStyle(UIC.goldDark, 1).fillRect(-140, 143, 280, 1);
     this.fit();
     this.scale.on('resize', this.fit, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.fit, this));
@@ -2581,7 +2736,7 @@ class SettingsScene extends Phaser.Scene {
   }
   fit() {
     const cam = this.cameras.main;
-    cam.setZoom(Math.min(this.scale.width / 360, this.scale.height / 420, 1.5)).centerOn(0, 0);
+    cam.setZoom(Math.min(this.scale.width / 360, this.scale.height / 490, 1.5)).centerOn(0, 0);
   }
   refresh() {
     Save.saveSettings();
@@ -2590,6 +2745,8 @@ class SettingsScene extends Phaser.Scene {
     this.langBtns.forEach(b => b.setSelected(b.code === LANG));
     this.sndBtn.setLabel(`${t('sound')}: ${t(Settings.sound ? 'on' : 'off')}`);
     this.musBtn.setLabel(`${t('music')}: ${t(Settings.music ? 'on' : 'off')}`);
+    this.fbBtn.setLabel(fbt('feedback'));
+    this.shBtn.setLabel(fbt('share'));
     this.rstBtn.setLabel(t('restart'));
     this.closeBtn.setLabel(t('close'));
   }
