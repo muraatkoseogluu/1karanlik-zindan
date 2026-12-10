@@ -49,7 +49,7 @@ const FONT_READY = (function () {
 const I18N = {
   tr: { continue: 'Devam et', lv: 'Sv', bag: 'Çanta', dead: 'ÖLDÜN\nYeniden başlamak için dokun', levelUp: 'Seviye',
     settings: 'Ayarlar', language: 'Dil', sound: 'Ses', on: 'Açık', off: 'Kapalı', close: 'Kapat',
-    chooseHero: 'Karakterini seç', restart: 'Baştan başlat', bossAppears: 'BOSS göründü!', music: 'Müzik', portalOpen: 'Portal açıldı! Sonraki bölüme geç', zone: 'Bölüm',
+    chooseHero: 'Karakterini seç', restart: 'Baştan başlat', bossAppears: 'BOSS göründü!', music: 'Müzik', portalOpen: 'Portal açıldı! Dünyaya dön', zone: 'Bölüm', enterDun: 'Zindana girdin', leaveDun: 'Dünyaya döndün', dunCleared: 'Zindan temizlendi!',
     items: 'Eşyalar', slot_weapon: 'Silah', slot_offhand: 'Kalkan', slot_head: 'Kask', slot_body: 'Zırh', slot_feet: 'Bot', slot_ring: 'Yüzük', hero_warrior: 'Savaşçı', hero_archer: 'Okçu', hero_mage: 'Büyücü',
     heroD_warrior: 'Yakın dövüş', heroD_archer: 'Yay ile uzaktan saldırı', heroD_mage: 'Büyü ile uzaktan saldırı',
     r0: 'Normal', r1: 'Büyülü', r2: 'Nadir',
@@ -59,7 +59,7 @@ const I18N = {
     ilvl: 'Sv', tapHint: 'Bir eşyaya dokun: bilgilerini ve bonuslarını gör.\nTakmak / çıkarmak için düğmeye bas ya da tekrar dokun.', bonuses: 'Bonuslar', noBonus: 'Bonus yok', equip: 'Tak', unequip: 'Çıkar', tapEquip: '▶ Takmak için tekrar dokun', tapUnequip: '▶ Çıkarmak için tekrar dokun' },
   en: { continue: 'Continue', lv: 'Lv', bag: 'Bag', dead: 'YOU DIED\nTap to restart', levelUp: 'Level',
     settings: 'Settings', language: 'Language', sound: 'Sound', on: 'On', off: 'Off', close: 'Close',
-    chooseHero: 'Choose your hero', restart: 'Restart game', bossAppears: 'A BOSS appears!', music: 'Music', portalOpen: 'Portal opened! Step in for the next area', zone: 'Area',
+    chooseHero: 'Choose your hero', restart: 'Restart game', bossAppears: 'A BOSS appears!', music: 'Music', portalOpen: 'Portal opened! Step in to return', zone: 'Area', enterDun: 'You entered', leaveDun: 'Back to the world', dunCleared: 'Dungeon cleared!',
     items: 'Items', slot_weapon: 'Weapon', slot_offhand: 'Shield', slot_head: 'Head', slot_body: 'Body', slot_feet: 'Feet', slot_ring: 'Ring', hero_warrior: 'Warrior', hero_archer: 'Archer', hero_mage: 'Mage',
     heroD_warrior: 'Melee combat', heroD_archer: 'Ranged attacks with a bow', heroD_mage: 'Ranged spell attacks',
     r0: 'Normal', r1: 'Magic', r2: 'Rare',
@@ -69,7 +69,7 @@ const I18N = {
     ilvl: 'iLvl', tapHint: 'Tap an item to see its stats and bonuses.\nUse the button or tap again to equip / unequip.', bonuses: 'Bonuses', noBonus: 'No bonuses', equip: 'Equip', unequip: 'Unequip', tapEquip: '▶ Tap again to equip', tapUnequip: '▶ Tap again to unequip' },
   de: { continue: 'Weiter', lv: 'Lv', bag: 'Tasche', dead: 'DU BIST GESTORBEN\nZum Neustart tippen', levelUp: 'Stufe',
     settings: 'Einstellungen', language: 'Sprache', sound: 'Ton', on: 'An', off: 'Aus', close: 'Schließen',
-    chooseHero: 'Wähle deinen Helden', restart: 'Neu starten', bossAppears: 'Ein BOSS erscheint!', music: 'Musik', portalOpen: 'Portal geöffnet! Tritt ein für den nächsten Bereich', zone: 'Bereich',
+    chooseHero: 'Wähle deinen Helden', restart: 'Neu starten', bossAppears: 'Ein BOSS erscheint!', music: 'Musik', portalOpen: 'Portal geöffnet! Tritt ein zur Rückkehr', zone: 'Bereich', enterDun: 'Betreten', leaveDun: 'Zurück in der Welt', dunCleared: 'Kerker gesäubert!',
     items: 'Ausrüstung', slot_weapon: 'Waffe', slot_offhand: 'Schild', slot_head: 'Kopf', slot_body: 'Körper', slot_feet: 'Füße', slot_ring: 'Ring', hero_warrior: 'Krieger', hero_archer: 'Bogenschütze', hero_mage: 'Magier',
     heroD_warrior: 'Nahkampf', heroD_archer: 'Fernkampf mit dem Bogen', heroD_mage: 'Fernkampf mit Zaubern',
     r0: 'Normal', r1: 'Magisch', r2: 'Selten',
@@ -223,6 +223,10 @@ const BAL = {
   flaskTime: 1.5,       // iksirin etkisini yaydığı süre (sn)
   // Görsel: karanlık katmanı (0 = yok, 1 = zifiri) ve oyuncunun ışık yarıçapı (dünya birimi)
   darkness: 0.5,
+  worldDark: 0.3,      // açık dünyada karanlık (alacakaranlık)
+  worldLight: 270,     // açık dünyada oyuncu ışığı yarıçapı
+  dunKills: 15,        // zindanda boss gelmeden önce öldürülecek düşman
+  worldEnemies: 9,     // açık dünyada aynı anda en az düşman (+ seviye başına 1)
   playerLight: 200,
   // Eşya bonusları: [en az, en çok] bonus sayısı -> Normal, Büyülü, Nadir
   modCount: [[0, 0], [1, 2], [3, 4]],
@@ -296,6 +300,7 @@ function resetState() {
     xp: 0, xpNext: 50, level: 1,
     inv: [], equip: {}, toast: '', toastColor: '#fff', toastT: 0,
     spFrac: 1, dead: false, zone: 0,
+    mode: 'world', wx: 0, wy: 0, cleared: [],   // açık dünya: 'world' ya da 'dun' (zindan), dünyadaki yer, temizlenen zindanlar
     flask: { hp: BAL.flaskMax, mp: BAL.flaskMax },   // iksir şarjları (ondalıklı: 2.5 = 2 dolu + yarım)
     flaskT: { hp: 0, mp: 0 }                          // içilen iksirin kalan etki süresi
   });
@@ -838,6 +843,7 @@ const Save = {
     for (const k in State.equip) equip[k] = pack(State.equip[k]);
     return { v: this.VERSION, cls: CHAR, level: State.level, xp: State.xp, xpNext: State.xpNext,
       maxHp: State.maxHp, maxMp: State.maxMp, zone: State.zone, inv: State.inv.map(pack), equip,
+      mode: State.mode, wx: Math.round(State.wx), wy: Math.round(State.wy), cleared: State.cleared,
       flask: { hp: State.flask.hp, mp: State.flask.mp }, t: Date.now() };
   },
   write() {
@@ -858,6 +864,9 @@ const Save = {
       return { ...def, rarity: RARITIES[def.r], ilvl: o.ilvl, mods, pre: o.p || 0 };
     };
     Object.assign(State, { level: d.level, xp: d.xp, xpNext: d.xpNext, maxHp: d.maxHp, maxMp: d.maxMp, zone: d.zone || 0 });
+    // açık dünya alanları (eski kayıtlarda yok: kasabada başlar)
+    State.mode = d.mode === 'dun' ? 'dun' : 'world'; State.wx = d.wx || 0; State.wy = d.wy || 0;
+    State.cleared = Array.isArray(d.cleared) ? d.cleared.slice() : [];
     State.hp = State.maxHp; State.mp = State.maxMp;
     State.inv = d.inv.map(mk).filter(Boolean);
     for (const k in d.equip) { const it = mk(d.equip[k]); if (it) State.equip[k] = it; }
@@ -876,7 +885,7 @@ const Save = {
 // Görüş penceresi HTML ile çizilir (telefon klavyesiyle yazı yazılabilsin diye). Gönder'e basınca telefonun
 // paylaşım menüsü açılır (WhatsApp, Mesajlar...), oyuncu mesajı oyun sahibine yollar. Sunucu yok, veri toplanmaz.
 // Mesaja oyun bilgileri de eklenir: sınıf, seviye, bölüm, ölüm sayısı, oynama süresi, cihaz.
-const GAME_VERSION = '0.16.0';
+const GAME_VERSION = '0.17.0';
 
 const FB_TXT = {
   tr: { title: 'Görüş bildir', rate: 'Oyunu kaç yıldız verirsin?', pick: 'Sana uyanları seç:',
@@ -1205,6 +1214,136 @@ const Hero = {
   }
 };
 
+// ===== js/core/worldgen.js =====
+// Açık dünya haritası üretici. Her açılışta AYNI dünya çıkar (sabit tohumlu rastgele sayı).
+// Harita WN x WN karo. Ortada kasaba, çevresinde çayır (kolay), dışta orman (zor). Kenar sık ağaçla kapalı.
+// grid:   0 = yürünür, 1 = katı (su, bina), 2 = katı nesne (ağaç, kaya)
+// ground: GR.* zemin türü (çizim ve mini harita için)
+// objs:   parça (chunk) başına nesne listesi { i, j, kind, v }  — kind: oak, pine, rock, bush, house, gate, lamp, well, stone
+const WN = 112, CH = 16, WCH = WN / CH;   // dünya boyu ve parça boyu (karo)
+const GR = { grass: 0, forest: 1, path: 2, stone: 3, water: 4, bridge: 5 };
+
+// Bölgeler: 0 = kasaba (güvenli), 1 = çayır, 2 = orman. diff: düşman zorluğu (zoneMul), weights: düşman türleri
+const REGIONS = [
+  { tr: 'Kasaba',      en: 'Town',          de: 'Stadt',          safe: true, diff: 0, weights: { skeleton: 1, fast: 0, archer: 0 } },
+  { tr: 'Solgun Çayır', en: 'Pale Meadow',   de: 'Bleiche Wiese',  diff: 0, weights: { skeleton: 75, fast: 15, archer: 10 } },
+  { tr: 'Kara Orman',  en: 'Dark Forest',   de: 'Dunkler Wald',   diff: 1, weights: { skeleton: 45, fast: 30, archer: 25 } }
+];
+
+const WorldGen = {
+  data: null,
+
+  // Sabit tohumlu rastgele sayı (mulberry32)
+  rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  },
+  // Yumuşak gürültü (0..1): s karoluk ızgarada değerler, arası doğrusal karışım
+  noise(i, j, s, k = 0) {
+    const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const x = i / s, y = j / s, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const a = h(x0, y0), b = h(x0 + 1, y0), c = h(x0, y0 + 1), d = h(x0 + 1, y0 + 1);
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  },
+
+  // Karonun bölgesi (kasaba / çayır / orman)
+  regionAt(i, j) {
+    const c = WN / 2, d = Math.hypot(i - c, j - c) + (this.noise(i, j, 9, 3) - 0.5) * 8;
+    return Math.max(Math.abs(i - c), Math.abs(j - c)) <= 10 ? 0 : d < 34 ? 1 : 2;
+  },
+
+  get() { return this.data || (this.data = this.build()); },
+
+  build() {
+    const R = this.rng(20261210), N = WN, c = N / 2;
+    const ground = [], grid = [], objAt = {}, reg = [];
+    for (let j = 0; j < N; j++) { ground[j] = []; grid[j] = []; reg[j] = []; for (let i = 0; i < N; i++) {
+      const r = this.regionAt(i, j); reg[j][i] = r;
+      ground[j][i] = r === 2 ? GR.forest : GR.grass; grid[j][i] = 0;
+    } }
+    const inMap = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
+    const put = (i, j, kind, v = 0) => { objAt[i + ',' + j] = { i, j, kind, v }; };
+
+    // Göller (çayırda)
+    for (let n = 0; n < 5; n++) {
+      const a = R() * Math.PI * 2, d = 16 + R() * 14, li = c + Math.cos(a) * d, lj = c + Math.sin(a) * d, rad = 2.5 + R() * 2.5;
+      for (let j = Math.floor(lj - 7); j <= lj + 7; j++) for (let i = Math.floor(li - 7); i <= li + 7; i++) {
+        if (!inMap(i, j) || reg[j][i] === 0) continue;
+        if (Math.hypot(i - li, (j - lj) * 1.2) < rad + (this.noise(i, j, 3, n + 9) - 0.5) * 2.5) { ground[j][i] = GR.water; grid[j][i] = 1; }
+      }
+    }
+
+    // Zindan girişleri: 1 çayırda, 2 ormanda. zone: hangi zindan (enemies.js ZONES)
+    const gates = [];
+    const gateSpots = [[0.6, 25, 0], [2.4, 44, 1], [4.3, 44, 2]];
+    for (const [a, d, zone] of gateSpots) {
+      const gi = Math.round(c + Math.cos(a) * d), gj = Math.round(c + Math.sin(a) * d);
+      gates.push({ i: gi, j: gj, zone, fx: (gi + 1) * TILE, fy: (gj + 2.6) * TILE });   // fx/fy: kapının önü (giriş noktası)
+    }
+
+    // Yollar: kasabadan her kapının önüne (2 karo geniş, su üstünde köprü)
+    const pathMask = new Set();
+    const pave = (i, j) => {
+      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const x = i + a, y = j + b; if (!inMap(x, y)) continue;
+        ground[y][x] = ground[y][x] === GR.water || ground[y][x] === GR.bridge ? GR.bridge : GR.path; grid[y][x] = 0; pathMask.add(x + ',' + y);
+      }
+    };
+    for (const g of gates) {
+      let i = c, j = c; const ti = g.i, tj = g.j + 3;
+      for (let k = 0; k < 400 && (i !== ti || j !== tj); k++) {
+        const di = ti - i, dj = tj - j;
+        if (R() < 0.18) { if (R() < 0.5) i += Math.sign(dj) || 1; else j += Math.sign(di) || 1; }   // hafif kıvrım
+        else if (Math.abs(di) > Math.abs(dj) || (Math.abs(di) === Math.abs(dj) && R() < 0.5)) i += Math.sign(di); else j += Math.sign(dj);
+        i = Math.max(4, Math.min(N - 6, i)); j = Math.max(4, Math.min(N - 6, j));
+        pave(i, j);
+      }
+    }
+    const nearPath = (i, j, r) => { for (let y = j - r; y <= j + r; y++) for (let x = i - r; x <= i + r; x++) if (pathMask.has(x + ',' + y)) return true; return false; };
+
+    // Kasaba: taş meydan, 4 ev, kuyu, fenerler, ışınlanma taşı
+    for (let j = c - 9; j <= c + 9; j++) for (let i = c - 9; i <= c + 9; i++) { ground[j][i] = GR.stone; grid[j][i] = 0; }
+    const solidBox = (i0, j0, w, h) => { for (let j = j0; j < j0 + h; j++) for (let i = i0; i < i0 + w; i++) grid[j][i] = 1; };
+    for (const [hi, hj, v] of [[c - 8, c - 8, 0], [c + 5, c - 8, 1], [c - 8, c + 5, 1], [c + 5, c + 5, 0]]) { solidBox(hi, hj, 3, 3); put(hi, hj, 'house', v); }
+    grid[c - 3][c] = 1; put(c, c - 3, 'well');
+    put(c + 3, c + 1, 'stone');
+    for (const [a, b] of [[-4, -4], [4, -4], [-4, 4], [4, 4], [0, 8], [8, 0], [-8, 0], [0, -8]]) put(c + a, c + b, 'lamp');
+
+    for (const g of gates) {
+      for (let j = g.j - 1; j <= g.j + 4; j++) for (let i = g.i - 2; i <= g.i + 3; i++) if (inMap(i, j) && ground[j][i] === GR.water) { ground[j][i] = GR.grass; grid[j][i] = 0; }
+      solidBox(g.i, g.j, 2, 2); put(g.i, g.j, 'gate', g.zone);
+      put(g.i - 1, g.j + 2, 'lamp'); put(g.i + 2, g.j + 2, 'lamp');
+    }
+
+    // Kenar: 3 karo sık ağaç (geçilmez)
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const edge = i < 3 || j < 3 || i >= N - 3 || j >= N - 3;
+      if (edge) { grid[j][i] = 2; ground[j][i] = GR.forest; if ((i + j) % 2 === 0 || R() < 0.5) put(i, j, 'pine', Math.floor(R() * 3)); continue; }
+      if (grid[j][i] !== 0 || ground[j][i] === GR.path || ground[j][i] === GR.bridge || ground[j][i] === GR.stone) continue;
+      if (objAt[i + ',' + j] || nearPath(i, j, 1)) continue;
+      if (gates.some(g => Math.hypot(i - g.i - 1, j - g.j - 3) < 3.5)) continue;
+      const r = reg[j][i], dens = this.noise(i, j, 7, 5);   // ormanda açıklıklar olsun diye yoğunluk gürültüyle değişir
+      const x = R();
+      if (r === 2) {
+        if (x < 0.06 + dens * 0.32) { grid[j][i] = 2; put(i, j, R() < 0.75 ? 'pine' : 'oak', Math.floor(R() * 3)); }
+        else if (x < 0.06 + dens * 0.32 + 0.015) { grid[j][i] = 2; put(i, j, 'rock', Math.floor(R() * 2)); }
+        else if (R() < 0.04) put(i, j, 'bush', Math.floor(R() * 2));
+      } else if (r === 1) {
+        if (x < 0.03) { grid[j][i] = 2; put(i, j, R() < 0.8 ? 'oak' : 'pine', Math.floor(R() * 3)); }
+        else if (x < 0.04) { grid[j][i] = 2; put(i, j, 'rock', Math.floor(R() * 2)); }
+        else if (x < 0.065) put(i, j, 'bush', Math.floor(R() * 2));
+      }
+    }
+
+    // Nesneleri parçalara dağıt
+    const objs = [];
+    for (let k = 0; k < WCH * WCH; k++) objs.push([]);
+    for (const k in objAt) { const o = objAt[k]; objs[Math.floor(o.j / CH) * WCH + Math.floor(o.i / CH)].push(o); }
+    return { N, ground, grid, reg, objs, gates, town: { x: (c + 0.5) * TILE, y: (c + 0.5) * TILE } };
+  }
+};
+
 // ===== js/scenes/boot-enemies.js =====
 // Yeni düşman, boss ve portal görselleri (kodla çizilir). BootScene.create içinden çağrılır.
 function makeEnemyTextures(scene) {
@@ -1480,6 +1619,160 @@ function outlineTexture(scene, key) {
   scene.textures.addCanvas(key, out);
 }
 
+// ===== js/scenes/boot-world.js =====
+// Açık dünya dokuları (kodla çizilir): ağaçlar, kaya, çalı, ev, zindan kapısı, fener, kuyu, ışınlanma taşı.
+// Hepsinin alt-orta noktası (origin 0.5, 1) karonun ortasına oturur; ev ve kapı köşeden yerleştirilir (game-world.js).
+function makeWorldTextures(scene) {
+  const mk = (key, w, h, draw) => { const g = scene.make.graphics({ add: false }); draw(g); g.generateTexture(key, w, h); g.destroy(); };
+  const shade = (c, f) => {
+    const r = Math.min(255, ((c >> 16) & 255) * f), gr = Math.min(255, ((c >> 8) & 255) * f), b = Math.min(255, (c & 255) * f);
+    return (Math.round(r) << 16) | (Math.round(gr) << 8) | Math.round(b);
+  };
+
+  // Yapraklı ağaç: kahverengi gövde + üst üste binen yaprak kümeleri (sol üstten ışık)
+  const oaks = [0x3f6a2c, 0x4f7a30, 0x5a6e2a];
+  oaks.forEach((col, v) => mk('oak' + v, 64, 86, g => {
+    g.fillStyle(0x3a2614).fillRect(28, 50, 8, 34);
+    g.fillStyle(0x5a3c20).fillRect(29, 50, 3, 34);
+    g.fillStyle(0x2a1a0c).fillTriangle(24, 86, 32, 76, 40, 86);
+    const blobs = [[32, 34, 22], [18, 42, 14], [46, 42, 14], [24, 24, 14], [41, 24, 14], [32, 16, 13], [32, 46, 15]];
+    for (const [x, y, r] of blobs) g.fillStyle(shade(col, 0.55)).fillCircle(x + 2, y + 3, r);
+    for (const [x, y, r] of blobs) g.fillStyle(col).fillCircle(x, y, r);
+    for (const [x, y, r] of blobs) g.fillStyle(shade(col, 1.3)).fillCircle(x - r * 0.3, y - r * 0.35, r * 0.5);
+    for (let k = 0; k < 14; k++) { const a = k * 2.4, d = 6 + (k * 7) % 16; g.fillStyle(shade(col, 1.55), 0.8).fillCircle(30 + Math.cos(a) * d - 4, 26 + Math.sin(a) * d * 0.7 - 2, 2); }
+  }));
+  // Çam: üst üste üçgen katlar
+  const pines = [0x23452c, 0x2c4e2a, 0x1f3a30];
+  pines.forEach((col, v) => mk('pine' + v, 50, 96, g => {
+    g.fillStyle(0x3a2614).fillRect(22, 72, 6, 24);
+    const tiers = [[25, 4, 26, 30], [25, 18, 34, 34], [25, 34, 42, 38], [25, 50, 48, 32]];
+    for (const [x, y, w, h] of tiers) {
+      g.fillStyle(shade(col, 0.6)).fillTriangle(x, y, x - w / 2, y + h, x + w / 2, y + h);
+      g.fillStyle(col).fillTriangle(x, y, x - w / 2, y + h - 3, x + w / 2 - 4, y + h - 4);
+      g.fillStyle(shade(col, 1.4)).fillTriangle(x, y + 2, x - w / 2 + 4, y + h - 6, x - 2, y + h - 8);
+    }
+  }));
+  // Kaya
+  [0x6e6a72, 0x7a7266].forEach((col, v) => mk('rock' + v, 40, 30, g => {
+    g.fillStyle(0, 0.3).fillEllipse(21, 26, 36, 8);
+    g.fillStyle(shade(col, 0.65)).fillPoints([{ x: 3, y: 25 }, { x: 8, y: 9 }, { x: 20, y: 3 }, { x: 33, y: 8 }, { x: 38, y: 24 }, { x: 22, y: 29 }], true);
+    g.fillStyle(col).fillPoints([{ x: 6, y: 22 }, { x: 9, y: 10 }, { x: 20, y: 5 }, { x: 30, y: 9 }, { x: 24, y: 20 }], true);
+    g.fillStyle(shade(col, 1.35)).fillPoints([{ x: 10, y: 11 }, { x: 20, y: 6 }, { x: 25, y: 9 }, { x: 16, y: 14 }], true);
+    g.lineStyle(1, shade(col, 0.45), 1).lineBetween(24, 20, 30, 27).lineBetween(14, 18, 18, 24);
+  }));
+  // Çalı
+  [0x3e6a2e, 0x52602c].forEach((col, v) => mk('bush' + v, 30, 20, g => {
+    for (const [x, y, r] of [[9, 12, 7], [20, 12, 7], [15, 8, 7]]) g.fillStyle(shade(col, 0.6)).fillCircle(x + 1, y + 2, r);
+    for (const [x, y, r] of [[9, 12, 7], [20, 12, 7], [15, 8, 7]]) g.fillStyle(col).fillCircle(x, y, r);
+    g.fillStyle(shade(col, 1.4)).fillCircle(12, 6, 3).fillCircle(19, 8, 2.5);
+    if (v === 0) g.fillStyle(0xd84a4a).fillCircle(8, 10, 1.5).fillCircle(21, 13, 1.5).fillCircle(16, 5, 1.5);
+  }));
+
+  // İzometrik bina çizici: w x d karo taban, h duvar yüksekliği, roof çatı yüksekliği.
+  // Doku koordinatı: taban köşesi A(0,0) → (ox, oy).
+  const building = (g, w, d, h, roof, ox, oy, wall, roofCol, door) => {
+    const T = TILE, P = (x, y, z = 0) => ({ x: ox + x - y, y: oy + (x + y) / 2 - z });
+    const A = P(0, 0), B = P(w * T, 0), C = P(w * T, d * T), D = P(0, d * T);
+    const up = (q, z) => ({ x: q.x, y: q.y - z });
+    // sol ön yüz (D-C) ve sağ ön yüz (C-B)
+    g.fillStyle(shade(wall, 0.78)).fillPoints([D, C, up(C, h), up(D, h)], true);
+    g.fillStyle(shade(wall, 0.62)).fillPoints([C, B, up(B, h), up(C, h)], true);
+    return { A, B, C, D, up, P };
+  };
+  // Ev: 3x3 karo, sıvalı duvar + ahşap kirişler, kapı, pencere, kiremit çatı
+  [[0xc8b48c, 0x8a3a2a], [0xb8a88e, 0x4a5a7a]].forEach(([wall, roofCol], v) => mk('house' + v, 210, 196, g => {
+    const h = 44, ox = 105, oy = 96;
+    const { A, B, C, D, up, P } = building(g, 3, 3, h, 0, ox, oy, wall);
+    const beam = 0x4a3020;
+    g.lineStyle(3, beam, 1).lineBetween(D.x, D.y - 1, C.x, C.y - 1).lineBetween(up(D, h).x, up(D, h).y, up(C, h).x, up(C, h).y)
+      .lineBetween(C.x, C.y, B.x, B.y).lineBetween(up(C, h).x, up(C, h).y, up(B, h).x, up(B, h).y);
+    g.lineStyle(3, beam, 1).lineBetween(D.x, D.y, D.x, D.y - h).lineBetween(C.x, C.y, C.x, C.y - h).lineBetween(B.x, B.y, B.x, B.y - h);
+    // kapı (sol ön yüzün ortası)
+    const m = P(1.2 * TILE, 3 * TILE), m2 = P(1.8 * TILE, 3 * TILE);
+    g.fillStyle(0x3a2414).fillPoints([m, m2, up(m2, 30), up(m, 30)], true);
+    g.fillStyle(0x5a3a20).fillPoints([{ x: m.x + 2, y: m.y - 1 }, { x: m2.x - 2, y: m2.y - 1 }, { x: m2.x - 2, y: m2.y - 28 }, { x: m.x + 2, y: m.y - 28 }], true);
+    g.fillStyle(0xd8b040).fillCircle(m2.x - 5, m2.y - 15, 1.5);
+    // pencereler (sarı ışık)
+    const win = (q, q2) => {
+      g.fillStyle(0x2a1a10).fillPoints([up(q, 16), up(q2, 16), up(q2, 32), up(q, 32)], true);
+      g.fillStyle(0xffd27a).fillPoints([up({ x: q.x + 1.5, y: q.y }, 18), up({ x: q2.x - 1.5, y: q2.y }, 18), up({ x: q2.x - 1.5, y: q2.y }, 30), up({ x: q.x + 1.5, y: q.y }, 30)], true);
+    };
+    win(P(3 * TILE, 0.8 * TILE), P(3 * TILE, 1.4 * TILE));
+    win(P(3 * TILE, 1.7 * TILE), P(3 * TILE, 2.3 * TILE));
+    win(P(0.3 * TILE, 3 * TILE), P(0.8 * TILE, 3 * TILE));
+    // kırma çatı: saçak dışa taşar, tepe noktası ortada
+    const e = 6, apex = up(P(1.5 * TILE, 1.5 * TILE), h + 46);
+    const eA = up(P(-e, -e), h - 2), eB = up(P(3 * TILE + e, -e), h - 2), eC = up(P(3 * TILE + e, 3 * TILE + e), h - 2), eD = up(P(-e, 3 * TILE + e), h - 2);
+    g.fillStyle(shade(roofCol, 0.7)).fillPoints([eA, eB, apex], true);
+    g.fillStyle(shade(roofCol, 0.85)).fillPoints([eA, eD, apex], true);
+    g.fillStyle(roofCol).fillPoints([eD, eC, apex], true);
+    g.fillStyle(shade(roofCol, 0.75)).fillPoints([eC, eB, apex], true);
+    // kiremit sıraları
+    for (let k = 1; k < 6; k++) {
+      const t = k / 6, l = (a, b) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      g.lineStyle(1, shade(roofCol, 0.55), 0.8).lineBetween(l(eD, apex).x, l(eD, apex).y, l(eC, apex).x, l(eC, apex).y);
+      g.lineStyle(1, shade(roofCol, 0.45), 0.8).lineBetween(l(eC, apex).x, l(eC, apex).y, l(eB, apex).x, l(eB, apex).y);
+    }
+    g.lineStyle(2, shade(roofCol, 1.35), 1).lineBetween(eC.x, eC.y, apex.x, apex.y);
+    // baca
+    const ch = up(P(2.2 * TILE, 0.9 * TILE), h + 30);
+    g.fillStyle(0x6a5a52).fillRect(ch.x - 5, ch.y - 16, 10, 20);
+    g.fillStyle(0x4a3e38).fillRect(ch.x - 6, ch.y - 18, 12, 4);
+  }));
+
+  // Zindan kapısı: 2x2 karo taş yapı, ön yüzde karanlık kemerli giriş, üstte kafatası
+  mk('gate', 140, 150, g => {
+    const h = 54, ox = 70, oy = 82;
+    const { A, B, C, D, up, P } = building(g, 2, 2, h, 0, ox, oy, 0x5a5664);
+    // taş sıraları
+    for (let r = 1; r < 5; r++) {
+      const z = r * h / 5;
+      g.lineStyle(1, 0x2a2832, 0.8).lineBetween(up(D, z).x, up(D, z).y, up(C, z).x, up(C, z).y).lineBetween(up(C, z).x, up(C, z).y, up(B, z).x, up(B, z).y);
+    }
+    // üst düzlem (mazgallı)
+    g.fillStyle(0x7a7686).fillPoints([up(A, h), up(B, h), up(C, h), up(D, h)], true);
+    for (let k = 0; k < 4; k++) {
+      const q = up(P((k + 0.5) * TILE / 2, 2 * TILE), h), q2 = up(P(2 * TILE, (k + 0.5) * TILE / 2), h);
+      g.fillStyle(0x6a6676).fillRect(q.x - 4, q.y - 8, 8, 8); g.fillStyle(0x5a5664).fillRect(q2.x - 4, q2.y - 8, 8, 8);
+    }
+    // kemerli giriş (sol ön yüz)
+    const m = P(0.45 * TILE, 2 * TILE), m2 = P(1.55 * TILE, 2 * TILE), mc = P(1 * TILE, 2 * TILE);
+    g.fillStyle(0x3a3844).fillPoints([{ x: m.x - 3, y: m.y + 1 }, { x: m2.x + 3, y: m2.y + 1 }, { x: m2.x + 3, y: m2.y - 36 }, { x: mc.x, y: mc.y - 48 }, { x: m.x - 3, y: m.y - 36 }], true);
+    g.fillStyle(0x07060a).fillPoints([m, m2, up(m2, 33), up(mc, 44), up(m, 33)], true);
+    g.fillStyle(0x2a1a3a, 0.8).fillPoints([{ x: m.x + 4, y: m.y - 2 }, { x: m2.x - 4, y: m2.y - 2 }, up(mc, 30)], true);
+    // kafatası
+    const s = up(mc, 50);
+    g.fillStyle(0xe6dfc6).fillCircle(s.x, s.y, 5).fillRect(s.x - 3, s.y + 3, 6, 4);
+    g.fillStyle(0x1a1410).fillCircle(s.x - 2, s.y, 1.5).fillCircle(s.x + 2, s.y, 1.5);
+  });
+
+  // Fener direği
+  mk('lamp', 16, 52, g => {
+    g.fillStyle(0x2a2420).fillRect(7, 12, 3, 40);
+    g.fillStyle(0x3a322c).fillRect(4, 48, 9, 4);
+    g.fillStyle(0x2a2420).fillRect(3, 6, 11, 3).fillRect(4, 16, 9, 2);
+    g.fillStyle(0xffd27a).fillRect(5, 9, 7, 7);
+    g.fillStyle(0xffffff, 0.8).fillRect(7, 10, 3, 4);
+  });
+  // Kuyu
+  mk('well', 56, 62, g => {
+    g.fillStyle(0x5a5664).fillEllipse(28, 48, 44, 22);
+    g.fillStyle(0x7a7686).fillEllipse(28, 42, 44, 22);
+    g.fillStyle(0x0c1830).fillEllipse(28, 42, 30, 13);
+    g.fillStyle(0x4a3020).fillRect(8, 12, 4, 32).fillRect(44, 12, 4, 32);
+    g.fillStyle(0x8a3a2a).fillTriangle(2, 16, 28, 2, 54, 16);
+    g.fillStyle(0x6a2a1e).fillTriangle(28, 2, 54, 16, 28, 16);
+    g.lineStyle(1, 0xb0a080, 1).lineBetween(28, 16, 28, 36);
+    g.fillStyle(0x6a4a2a).fillRect(25, 34, 6, 5);
+  });
+  // Işınlanma taşı (şimdilik süs; ileride hızlı yolculuk)
+  mk('wstone', 30, 52, g => {
+    g.fillStyle(0x4a4658).fillPoints([{ x: 6, y: 48 }, { x: 9, y: 10 }, { x: 15, y: 3 }, { x: 21, y: 10 }, { x: 24, y: 48 }], true);
+    g.fillStyle(0x6a6678).fillPoints([{ x: 9, y: 46 }, { x: 11, y: 11 }, { x: 15, y: 6 }, { x: 15, y: 46 }], true);
+    g.lineStyle(2, 0x6ad8ff, 1).lineBetween(15, 16, 12, 24).lineBetween(12, 24, 17, 30).lineBetween(17, 30, 14, 38);
+  });
+}
+
 // ===== js/scenes/boot.js =====
 // Kod ile üretilen dokular (karakter, düşman, eşya şekilleri, ışık).
 // Kod ile üretilen dokular (harici görsel gerekmez).
@@ -1652,7 +1945,7 @@ class BootScene extends Phaser.Scene {
     c.fillStyle = gr; c.fillRect(0, 0, 256, 256); ct.refresh();
 
     makeEnemyTextures(this);
-    makePropTextures(this);   // süsler, efektler ve karakter kenar çizgileri (boot-props.js)
+    makePropTextures(this); makeWorldTextures(this);   // süsler, efektler ve karakter kenar çizgileri (boot-props.js)
     makeUiTextures(this);   // arayüz ve eşya simgeleri (uikit.js)
 
     Save.boot();
@@ -1746,7 +2039,9 @@ class GameScene extends Phaser.Scene {
     this.spawnT = 0;
     this.fx = this.add.graphics().setDepth(1e6);
     this.keys = this.input.keyboard.addKeys('W,Q,UP,DOWN,LEFT,RIGHT,ONE,TWO');   // 1 = can iksiri, 2 = mana iksiri
-    this.loadZone(State.zone);   // harita, meşaleler ve ilk düşmanlar game-zones.js içinde
+    // Öldükten sonra kasabada doğulur. Zindanda kaydedildiyse zindan baştan kurulur (game-zones.js), yoksa açık dünya (game-world.js).
+    if (Save.died) { Save.died = false; State.mode = 'world'; State.wx = 0; State.wy = 0; }
+    if (State.mode === 'dun') this.loadZone(State.zone); else this.loadWorld();
 
     this.cameras.main.startFollow(this.p.sprite, true, 0.12, 0.12);
     this.onResize = s => this.cameras.main.setZoom(Phaser.Math.Clamp(Math.min(s.width, s.height) / 480, 0.9, 2));
@@ -1771,7 +2066,7 @@ class GameScene extends Phaser.Scene {
   }
   solid(px, py) {
     const i = Math.floor(px / TILE), j = Math.floor(py / TILE);
-    return i < 0 || j < 0 || i >= MAP_N || j >= MAP_N || this.grid[j][i] !== 0;   // 1 = duvar, 2 = süs (fıçı vb.)
+    return i < 0 || j < 0 || i >= this.N || j >= this.N || this.grid[j][i] !== 0;   // 1 = duvar, 2 = süs (fıçı vb.)
   }
   blocked(x, y, r) {
     return this.solid(x - r, y - r) || this.solid(x + r, y - r) || this.solid(x - r, y + r) || this.solid(x + r, y + r);
@@ -2114,6 +2409,7 @@ class GameScene extends Phaser.Scene {
     }
 
     this.updateProps();   // hazine sandıkları (game-props.js)
+    if (this.inWorld()) this.updateWorld(dt);   // açık dünya: parçalar, bölge, zindan girişleri (game-world.js)
 
     // Çizim konumları + derinlik sıralaması. Yürürken hafif zıplama (gölge yerde kalır).
     const place = (o, lift = 0, ox = 0) => {
@@ -2163,28 +2459,35 @@ class GameScene extends Phaser.Scene {
 }
 
 // ===== js/scenes/game-zones.js =====
-// Oyun sahnesi eklentisi: bölümler (harita yükleme/temizleme) ve boss ölünce açılan portal.
+// Oyun sahnesi eklentisi: zindanlar (harita yükleme/temizleme), çıkış kapısı ve boss ölünce açılan portal.
+// Açık dünya game-world.js içinde. Zindanda BAL.dunKills düşman ölünce zindanın boss'u gelir;
+// boss ölünce portal açılır, portal dünyaya (kapının önüne) geri götürür.
 Object.assign(GameScene.prototype, {
-  // Bölüm z'yi kurar: harita, meşaleler, oyuncunun yeri ve ilk düşmanlar.
+  // Zindan z'yi kurar: harita, meşaleler, oyuncunun yeri, çıkış ve ilk düşmanlar.
   loadZone(z) {
     this.clearZone();
-    State.zone = z;
+    State.mode = 'dun'; State.zone = z;
+    this.N = MAP_N; this.ground = null; this.W = null;
+    this.darkness = BAL.darkness; this.lightR = BAL.playerLight;
+    this.dunKills = 0; this.bossUp = false;
     this.buildMap();
     this.placeProps();   // süsler haritaya işlenir (game-props.js), sonra harita çizilir
     this.bakeMap();
     this.addTorches();
     this.addPropSprites();
     const c = MAP_N * TILE / 2, p = this.p;
-    p.x = c; p.y = c; p.skill = null;
+    p.x = c; p.y = c + 40; p.skill = null;
+    this.makeExit(c, c - 30);
     this.spawnT = 0;
     for (let i = 0; i < 5; i++) this.spawnEnemy();
-    this.toast(`${t('zone')} ${z + 1}: ${zoneOf(z)[LANG]}`, '#ffffff');
+    this.mapVer = (this.mapVer || 0) + 1;
     Music.setZone(z);
   },
 
-  // Önceki bölümden kalan her şeyi siler.
+  // Önceki bölümden / dünyadan kalan her şeyi siler.
   clearZone() {
     if (this.mapImg) { this.mapImg.destroy(); this.mapImg = null; }
+    this.clearWorld();
     for (const o of this.torchObjs || []) { this.tweens.killTweensOf(o); o.destroy(); }
     this.torchObjs = []; this.lights = [];
     this.clearProps();
@@ -2193,6 +2496,16 @@ Object.assign(GameScene.prototype, {
     this.clearFx();
     this.enemies.length = 0; this.drops.length = 0; this.projs.length = 0; this.eprojs.length = 0;
     this.destroyPortal();
+    if (this.exit) { for (const o of [this.exit.ring, this.exit.glow]) { this.tweens.killTweensOf(o); o.destroy(); } this.exit = null; }
+  },
+
+  // Zindan çıkışı: başlangıç noktasının yanında mavi halka (dünyaya döner)
+  makeExit(x, y) {
+    const s = iso(x, y);
+    const ring = this.add.sprite(s.x, s.y, 'portal').setTint(0x7ad0ff).setDepth(s.y - 2).setScale(0.85);
+    const glow = this.add.sprite(s.x, s.y - 6, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0x7ad0ff).setScale(2).setAlpha(0.45).setDepth(s.y - 3);
+    this.tweens.add({ targets: glow, alpha: 0.25, duration: 900, yoyo: true, repeat: -1 });
+    this.exit = { x, y, ring, glow };
   },
 
   destroyPortal() {
@@ -2210,31 +2523,32 @@ Object.assign(GameScene.prototype, {
       // duvarda olmasın ve oyuncunun hemen üstünde açılıp anında geçiş yaptırmasın
       if (!this.blocked(bx, by, 14) && Math.hypot(bx - this.p.x, by - this.p.y) > 60) { px = bx; py = by; break; }
     }
-    const col = zoneOf(State.zone + 1).torch;
+    const col = 0xffe27a;
     const ring = this.add.sprite(0, 0, 'portal').setTint(col);
     const glow = this.add.sprite(0, 0, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(col).setScale(3).setAlpha(0.6);
     this.tweens.add({ targets: glow, alpha: 0.3, scale: 2.4, duration: 700, yoyo: true, repeat: -1 });
     this.tweens.add({ targets: ring, scaleX: 1.12, scaleY: 1.12, duration: 900, yoyo: true, repeat: -1 });
     this.portal = { x: px, y: py, ring, glow };
     this.fxCircle(px, py, 60, col);
-    this.toast(t('portalOpen'), '#d9b8ff');
+    this.toast(t('portalOpen'), '#ffe27a');
   },
 
   updatePortal() {
+    if (State.dead) return;
+    const p = this.p, ex = this.exit;
+    if (ex && Math.hypot(p.x - ex.x, p.y - ex.y) < 18) { this.leaveDungeon(false); return; }
     const pt = this.portal;
     if (!pt) return;
     const s = iso(pt.x, pt.y);
     pt.ring.setPosition(s.x, s.y).setDepth(s.y - 2);
     pt.glow.setPosition(s.x, s.y - 6).setDepth(s.y - 3);
-    if (!State.dead && Math.hypot(this.p.x - pt.x, this.p.y - pt.y) < 26) this.nextZone();
+    if (Math.hypot(p.x - pt.x, p.y - pt.y) < 26) this.leaveDungeon(true);
   },
 
-  nextZone() {
-    this.cameras.main.flash(350, 170, 110, 255);
-    Sfx.play('special');
-    this.fillFlasks(BAL.flaskMax);   // yeni bölüme iksirler dolu girilir
-    this.loadZone(State.zone + 1);
-    Save.write();
+  // Zindanda öldürülen her normal düşman sayılır; yeterince ölünce zindanın boss'u gelir
+  countKill(e) {
+    if (this.inWorld() || e.boss || e.minion || this.bossUp) return;
+    if (++this.dunKills >= BAL.dunKills) { this.bossUp = true; this.spawnBoss(State.zone + 1); }
   }
 });
 
@@ -2242,8 +2556,8 @@ Object.assign(GameScene.prototype, {
 // Oyun sahnesi eklentisi: düşman türleri, boss yapay zekâsı ve düşman mermileri.
 Object.assign(GameScene.prototype, {
   // ---------- Doğurma ----------
-  pickType() {
-    const w = zoneOf(State.zone).weights;
+  // w: tür ağırlıkları (zindanda bölümün, dünyada bölgenin)
+  pickType(w = zoneOf(State.zone).weights) {
     let r = Math.random() * (w.skeleton + w.fast + w.archer);
     for (const k of ['skeleton', 'fast', 'archer']) { if ((r -= w[k]) < 0) return k; }
     return 'skeleton';
@@ -2251,8 +2565,13 @@ Object.assign(GameScene.prototype, {
 
   // type verilmezse bölümün ağırlıklarına göre seçilir. at verilirse tam oraya doğar (minion: ödülü az, eşya düşürmez).
   spawnEnemy(type, at, minion) {
-    const key = type || this.pickType(), def = ENEMY_TYPES[key], zm = zoneMul(State.zone);
-    let x, y;
+    let x, y, wr = null;
+    if (!at && this.inWorld()) {   // açık dünya: kasaba dışında, bölgenin türleri ve zorluğu
+      const sp = this.worldSpawnPoint(); if (!sp) return null;
+      at = sp; wr = REGIONS[sp.r];
+    }
+    const key = type || this.pickType(wr ? wr.weights : undefined), def = ENEMY_TYPES[key];
+    const zm = zoneMul(wr ? wr.diff : this.inWorld() ? this.diffNow() : State.zone);
     if (at) { x = at.x; y = at.y; }
     else {
       let ok = false;
@@ -2353,8 +2672,8 @@ Object.assign(GameScene.prototype, {
       this.toast(`${t('levelUp')} ${State.level}!`, '#ffffff'); this.fxCircle(this.p.x, this.p.y, 70, 0xffffaa);
       this.fxBeam(this.p.x, this.p.y, 0xffe27a, 1.7, 1.6, 900);   // altın ışık sütunu
       this.fxBurst(this.p.x, this.p.y, { n: 16, color: [0xffe27a, 0xffffff], z0: 4, spd: 30, up: 90, grav: -50, life: 1.2, spread: 24 });
-      if (State.level % 5 === 0) this.spawnBoss(State.level / 5);
     }
+    this.countKill(e);   // zindanda boss sayacı (game-zones.js)
     // İksir şarjı: boss hepsini doldurur, çağrılan (minion) düşman yarım şarj verir
     this.fillFlasks(e.boss ? BAL.flaskMax : e.minion ? BAL.flaskPerKill / 2 : BAL.flaskPerKill);
     if (e.boss) this.openPortal(e.x, e.y);
@@ -2372,11 +2691,16 @@ Object.assign(GameScene.prototype, {
     this.spawnT += dt;
     if (this.spawnT > 1.5) {
       this.spawnT = 0;
-      if (this.enemies.length < 8 + State.level * 2 + State.zone * 2) this.spawnEnemy();
+      const cap = this.inWorld() ? BAL.worldEnemies + State.level : 8 + State.level * 2 + State.zone * 2;
+      if (this.enemies.length < cap) this.spawnEnemy();
     }
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
       if (e.hp <= 0) { this.killEnemy(e); this.enemies.splice(i, 1); continue; }
+      // açık dünyada çok uzakta kalan düşman kaybolur (yenisi yakında doğar)
+      if (this.inWorld() && !e.boss && Math.hypot(p.x - e.x, p.y - e.y) > 900) {
+        e.sprite.destroy(); if (e.shadow) e.shadow.destroy(); this.enemies.splice(i, 1); continue;
+      }
       if (e.flash > 0 && (e.flash -= dt) <= 0 && !e.warn) this.untint(e);
       e.atkCd = Math.max(0, e.atkCd - dt);
       const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
@@ -2631,6 +2955,226 @@ Object.assign(GameScene.prototype, {
   }
 });
 
+// ===== js/scenes/game-world.js =====
+// Oyun sahnesi eklentisi: açık dünya (worldgen.js) — parça parça çizim, ağaç/ev nesneleri, zindan girişleri.
+// Performans: zemin 16x16 karoluk parçalara çizilir; sadece kameranın gördüğü parçalar bellekte tutulur.
+const WORLD_OFS = { house0: [105, 96, 3], house1: [105, 96, 3], gate: [70, 82, 2] };   // [doku x, y kayması, karo boyu]
+
+Object.assign(GameScene.prototype, {
+  inWorld() { return State.mode === 'world'; },
+
+  // Açık dünyayı kurar. at: oyuncunun konumu (yoksa kayıttaki ya da kasaba)
+  loadWorld(at) {
+    this.clearZone();
+    State.mode = 'world';
+    const W = WorldGen.get();
+    this.W = W; this.grid = W.grid; this.N = W.N; this.ground = W.ground;
+    this.chunks = new Map(); this.chunkT = 0; this.regionNow = -1;
+    this.darkness = BAL.worldDark; this.lightR = BAL.worldLight;
+    const p = this.p, pos = at || (State.wx ? { x: State.wx, y: State.wy } : W.town);
+    p.x = pos.x; p.y = pos.y; p.skill = null;
+    if (this.blocked(p.x, p.y, p.r)) { p.x = W.town.x; p.y = W.town.y; }
+    this.updateChunks(true);
+    this.spawnT = 0;
+    this.mapVer = (this.mapVer || 0) + 1;   // mini harita yeniden çizilsin
+    Music.setZone(0);
+  },
+
+  // Bir parçanın ekrandaki (izometrik) sınırları
+  chunkBox(ci, cj) {
+    const i0 = ci * CH, j0 = cj * CH, i1 = i0 + CH, j1 = j0 + CH;
+    return { x: (i0 - j1) * TILE, y: (i0 + j0) * TILE / 2, w: CH * TILE * 2, h: CH * TILE };
+  },
+
+  // Görünen parçaları yükler, uzaktakileri siler. force: hepsini hemen yükle (açılışta)
+  updateChunks(force) {
+    const cam = this.cameras.main, s = iso(this.p.x, this.p.y);
+    const vw = cam.width / cam.zoom, vh = cam.height / cam.zoom;
+    const view = { x: s.x - vw / 2 - 200, y: s.y - vh / 2 - 260, w: vw + 400, h: vh + 460 };
+    const hit = (b, v) => b.x < v.x + v.w && b.x + b.w > v.x && b.y < v.y + v.h && b.y + b.h > v.y;
+    const pi = Math.floor(this.p.x / TILE / CH), pj = Math.floor(this.p.y / TILE / CH);
+    let made = 0;
+    for (let cj = pj - 2; cj <= pj + 2; cj++) for (let ci = pi - 2; ci <= pi + 2; ci++) {
+      if (ci < 0 || cj < 0 || ci >= WCH || cj >= WCH) continue;
+      const k = ci + ',' + cj;
+      if (this.chunks.has(k) || !hit(this.chunkBox(ci, cj), view)) continue;
+      if (!force && made >= 1) continue;   // karede en fazla 1 yeni parça: takılma olmasın
+      this.loadChunk(ci, cj); made++;
+    }
+    const far = { x: view.x - 300, y: view.y - 200, w: view.w + 600, h: view.h + 400 };   // biraz pay: geri dönünce hemen yeniden çizilmesin
+    for (const [k, ch] of this.chunks) if (!hit(this.chunkBox(ch.ci, ch.cj), far)) this.unloadChunk(k);
+  },
+
+  loadChunk(ci, cj) {
+    const key = 'wch' + ci + '_' + cj, b = this.chunkBox(ci, cj);
+    if (!this.textures.exists(key)) this.bakeChunk(ci, cj, key, b);
+    const img = this.add.image(b.x, b.y, key).setOrigin(0).setDepth(-1e6);
+    const objs = [];
+    for (const o of this.W.objs[cj * WCH + ci]) objs.push(...this.worldObj(o));
+    this.chunks.set(ci + ',' + cj, { ci, cj, img, key, objs });
+  },
+  unloadChunk(k) {
+    const ch = this.chunks.get(k);
+    ch.img.destroy();
+    for (const o of ch.objs) { this.tweens.killTweensOf(o); o.destroy(); }
+    if (this.textures.exists(ch.key)) this.textures.remove(ch.key);
+    this.chunks.delete(k);
+  },
+  clearWorld() {
+    for (const k of [...(this.chunks || new Map()).keys()]) this.unloadChunk(k);
+    this.chunks = new Map();
+  },
+
+  // Nesne görüntüleri (ağaç, ev, fener...). Dönen liste parçayla birlikte silinir.
+  worldObj(o) {
+    const x = (o.i + 0.5) * TILE, y = (o.j + 0.5) * TILE, s = iso(x, y), out = [];
+    const sh = (sc, a = 1) => out.push(this.add.image(s.x, s.y, 'shadow').setDepth(-4.5e5).setScale(sc).setAlpha(a));
+    if (o.kind === 'oak' || o.kind === 'pine') {
+      sh(o.kind === 'oak' ? 1.6 : 1.2);
+      const t = this.add.image(s.x + ((o.i * 7 + o.j * 3) % 7) - 3, s.y + 4, o.kind + o.v).setOrigin(0.5, 1).setDepth(s.y);
+      t.isTree = true; out.push(t);
+    } else if (o.kind === 'rock') { sh(1); out.push(this.add.image(s.x, s.y + 8, 'rock' + o.v).setOrigin(0.5, 1).setDepth(s.y)); }
+    else if (o.kind === 'bush') out.push(this.add.image(s.x, s.y + 4, 'bush' + o.v).setOrigin(0.5, 1).setDepth(s.y - 4));
+    else if (o.kind === 'house' || o.kind === 'gate') {
+      const tex = o.kind === 'gate' ? 'gate' : 'house' + o.v, [ox, oy, n] = WORLD_OFS[tex], a = iso(o.i * TILE, o.j * TILE);
+      out.push(this.add.image(a.x - ox, a.y - oy, tex).setOrigin(0).setDepth(a.y + n * TILE / 2));
+      if (o.kind === 'gate') {   // girişte mor ışık
+        const f = iso((o.i + 1) * TILE, (o.j + 2) * TILE);
+        const gl = this.add.image(f.x, f.y - 14, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(zoneOf(o.v).torch).setAlpha(0.5).setScale(2).setDepth(-4e5);
+        this.tweens.add({ targets: gl, alpha: 0.25, duration: 900, yoyo: true, repeat: -1 });
+        out.push(gl);
+      }
+    } else if (o.kind === 'lamp') {
+      sh(0.5);
+      out.push(this.add.image(s.x, s.y + 2, 'lamp').setOrigin(0.5, 1).setDepth(s.y));
+      const gl = this.add.image(s.x, s.y - 38, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffb050).setAlpha(0.5).setScale(1.8).setDepth(-4e5);
+      this.tweens.add({ targets: gl, alpha: 0.32, duration: 400 + Math.random() * 300, yoyo: true, repeat: -1 });
+      out.push(gl);
+    } else if (o.kind === 'well') { sh(1.4); out.push(this.add.image(s.x, s.y + 12, 'well').setOrigin(0.5, 1).setDepth(s.y)); }
+    else if (o.kind === 'stone') {
+      sh(0.8); out.push(this.add.image(s.x, s.y + 4, 'wstone').setOrigin(0.5, 1).setDepth(s.y));
+      const gl = this.add.image(s.x, s.y - 20, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0x6ad8ff).setAlpha(0.4).setScale(1.3).setDepth(-4e5);
+      this.tweens.add({ targets: gl, alpha: 0.2, duration: 1200, yoyo: true, repeat: -1 });
+      out.push(gl);
+    }
+    return out;
+  },
+
+  // Bir parçanın zeminini tek dokuya çizer (çimen, orman toprağı, yol, taş, su, köprü)
+  bakeChunk(ci, cj, key, b) {
+    const g = this.make.graphics({ add: false }), Wd = this.W, T = TILE;
+    const P = (i, j) => { const q = iso(i * T, j * T); return { x: q.x - b.x, y: q.y - b.y }; };
+    const rnd = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const shade = (c, f) => {
+      const r = Math.min(255, ((c >> 16) & 255) * f), gr = Math.min(255, ((c >> 8) & 255) * f), bl = Math.min(255, (c & 255) * f);
+      return (Math.round(r) << 16) | (Math.round(gr) << 8) | Math.round(bl);
+    };
+    const gnd = (i, j) => (i < 0 || j < 0 || i >= WN || j >= WN) ? GR.forest : Wd.ground[j][i];
+    const BASE = { [GR.grass]: 0x48662f, [GR.forest]: 0x2f4527, [GR.path]: 0x76603e, [GR.stone]: 0x6a6670, [GR.water]: 0x2a5478, [GR.bridge]: 0x2a5478 };
+    for (let j = cj * CH; j < cj * CH + CH; j++) for (let i = ci * CH; i < ci * CH + CH; i++) {
+      const gt = gnd(i, j), A = P(i, j), B = P(i + 1, j), C = P(i + 1, j + 1), D = P(i, j + 1);
+      const m = { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2 }, grow = q => ({ x: m.x + (q.x - m.x) * 1.04, y: m.y + (q.y - m.y) * 1.04 });
+      const n = WorldGen.noise(i, j, 5, 1), f = 0.86 + n * 0.22 + rnd(i, j, 1) * 0.08;
+      g.fillStyle(shade(BASE[gt], f), 1).fillPoints([A, B, C, D].map(grow), true);
+      const at = (u, v) => ({ x: A.x + (B.x - A.x) * u + (D.x - A.x) * v, y: A.y + (B.y - A.y) * u + (D.y - A.y) * v });
+      if (gt === GR.grass || gt === GR.forest) {
+        // çimen öbekleri, çiçekler, yaprak döküntüsü
+        for (let k = 0; k < 4; k++) {
+          const q = at(rnd(i, j, 10 + k), rnd(i, j, 20 + k));
+          g.lineStyle(1, shade(BASE[gt], 1.45), 0.85).lineBetween(q.x, q.y, q.x - 1, q.y - 3).lineBetween(q.x + 2, q.y, q.x + 2, q.y - 4);
+        }
+        const r = rnd(i, j, 3);
+        if (gt === GR.grass && r > 0.88) { const q = at(rnd(i, j, 4), rnd(i, j, 5)); g.fillStyle([0xf0e070, 0xffffff, 0xd85a6a][Math.floor(rnd(i, j, 6) * 3)], 1).fillCircle(q.x, q.y, 1.5).fillCircle(q.x + 4, q.y + 2, 1.2); }
+        if (gt === GR.forest && r > 0.6) { const q = at(rnd(i, j, 4), rnd(i, j, 5)); g.fillStyle(r > 0.8 ? 0x6a4a22 : 0x4a5a22, 0.8).fillEllipse(q.x, q.y, 4, 2).fillEllipse(q.x + 5, q.y - 2, 3, 1.5); }
+        // yol kenarında yumuşak geçiş
+        if (gnd(i, j - 1) === GR.path || gnd(i - 1, j) === GR.path) g.fillStyle(BASE[GR.path], 0.35).fillPoints([A, B, C, D].map(q => ({ x: m.x + (q.x - m.x) * 0.9, y: m.y + (q.y - m.y) * 0.9 })), true);
+      } else if (gt === GR.path) {
+        for (let k = 0; k < 3; k++) { const q = at(rnd(i, j, 30 + k), rnd(i, j, 40 + k)); g.fillStyle(shade(BASE[gt], 1.35), 0.9).fillEllipse(q.x, q.y, 3, 2); }
+        if (rnd(i, j, 7) > 0.6) { const q = at(0.5, 0.5); g.lineStyle(1, shade(BASE[gt], 0.7), 0.6).lineBetween(q.x - 8, q.y, q.x + 8, q.y + 2); }
+      } else if (gt === GR.stone) {
+        // kasaba taşları: 2x2 kaldırım
+        for (const [u, v] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
+          const q = [at(u + 0.05, v + 0.05), at(u + 0.45, v + 0.05), at(u + 0.45, v + 0.45), at(u + 0.05, v + 0.45)];
+          g.fillStyle(shade(BASE[gt], f * (1 + rnd(i * 2 + u * 4, j * 2 + v * 4, 8) * 0.2)), 1).fillPoints(q, true);
+          g.lineStyle(1, shade(BASE[gt], 1.35), 0.6).lineBetween(q[3].x, q[3].y, q[0].x, q[0].y).lineBetween(q[0].x, q[0].y, q[1].x, q[1].y);
+        }
+      } else {
+        // su: dalga çizgileri, kıyıda açık renkli köpük
+        for (let k = 0; k < 2; k++) { const q = at(rnd(i, j, 50 + k), rnd(i, j, 60 + k)); g.lineStyle(1, 0x6a9ac8, 0.7).lineBetween(q.x - 5, q.y, q.x + 5, q.y); }
+        const shore = (u0, v0, u1, v1) => { const a = at(u0, v0), c2 = at(u1, v1); g.lineStyle(2, 0xa8c8d8, 0.55).lineBetween(a.x, a.y, c2.x, c2.y); };
+        const land = (x, y) => { const t2 = gnd(x, y); return t2 !== GR.water && t2 !== GR.bridge; };
+        if (land(i, j - 1)) shore(0.05, 0.08, 0.95, 0.08); if (land(i - 1, j)) shore(0.08, 0.05, 0.08, 0.95);
+        if (land(i, j + 1)) shore(0.05, 0.92, 0.95, 0.92); if (land(i + 1, j)) shore(0.92, 0.05, 0.92, 0.95);
+        if (gt === GR.bridge) {   // tahta köprü
+          for (let k = 0; k < 4; k++) {
+            const q = [at(0.02, k * 0.25 + 0.02), at(0.98, k * 0.25 + 0.02), at(0.98, k * 0.25 + 0.22), at(0.02, k * 0.25 + 0.22)];
+            g.fillStyle(shade(0x7a5430, 0.9 + rnd(i, j + k, 9) * 0.2), 1).fillPoints(q, true);
+          }
+        }
+      }
+    }
+    g.generateTexture(key, b.w, b.h + 2);
+    g.destroy();
+  },
+
+  // Her kare: parçalar, ağaç saydamlığı, bölge değişimi, zindan girişleri
+  updateWorld(dt) {
+    const p = this.p;
+    if ((this.chunkT -= dt) <= 0) { this.chunkT = 0.15; this.updateChunks(false); }
+    State.wx = p.x; State.wy = p.y;
+    // oyuncunun önündeki (onu kapatan) ağaçlar yarı saydam olur
+    const ps = p.sprite;
+    for (const ch of this.chunks.values()) for (const o of ch.objs) {
+      if (!o.isTree) continue;
+      const cover = o.depth > ps.y && Math.abs(o.x - ps.x) < 34 && o.y - o.height < ps.y && o.depth - ps.y < 90;
+      o.setAlpha(cover ? 0.45 : 1);
+    }
+    const r = WorldGen.regionAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE));
+    if (r !== this.regionNow) {
+      if (this.regionNow >= 0) this.toast(REGIONS[r][LANG], r === 0 ? '#9fe0a0' : r === 2 ? '#ff9a7a' : '#ffffff');
+      this.regionNow = r;
+    }
+    if (State.dead) return;
+    for (const g of this.W.gates) if (Math.hypot(p.x - g.fx, p.y - g.fy) < 18) { this.enterDungeon(g); break; }
+  },
+
+  // Bölgenin zorluğu (düşman can/hasar çarpanı için)
+  diffNow() {
+    if (!this.inWorld()) return State.zone;
+    return REGIONS[WorldGen.regionAt(Math.floor(this.p.x / TILE), Math.floor(this.p.y / TILE))].diff;
+  },
+
+  // Dünyada düşman doğurma yeri: oyuncudan uzakta, kasaba dışında, boş karede
+  worldSpawnPoint() {
+    for (let n = 0; n < 20; n++) {
+      const a = Math.random() * Math.PI * 2, d = 260 + Math.random() * 220;
+      const x = this.p.x + Math.cos(a) * d, y = this.p.y + Math.sin(a) * d;
+      const r = WorldGen.regionAt(Math.floor(x / TILE), Math.floor(y / TILE));
+      if (!REGIONS[r].safe && !this.blocked(x, y, 9)) return { x, y, r };
+    }
+    return null;
+  },
+
+  // ---------- Zindana gir / çık ----------
+  enterDungeon(g) {
+    State.wx = g.fx; State.wy = g.fy + 22;   // çıkınca kapının önünde belir
+    this.cameras.main.flash(300, 60, 30, 80);
+    Sfx.play('special');
+    this.loadZone(g.zone);
+    this.toast(`${t('enterDun')}: ${zoneOf(g.zone)[LANG]}`, '#d9b8ff');
+    Save.write();
+  },
+  leaveDungeon(cleared) {
+    if (cleared) State.cleared[State.zone] = true;
+    this.cameras.main.flash(350, 170, 210, 255);
+    Sfx.play('special');
+    this.fillFlasks(BAL.flaskMax);
+    this.loadWorld({ x: State.wx, y: State.wy });
+    this.toast(cleared ? t('dunCleared') : t('leaveDun'), cleared ? '#ffe27a' : '#ffffff');
+    Save.write();
+  }
+});
+
 // ===== js/scenes/game-fx.js =====
 // Oyun sahnesi eklentisi: 3 boyutlu görünen efektler.
 // Parçacıkların yerdeki konumu (x, y) ve yüksekliği (z) vardır: havaya sıçrar, yer çekimiyle düşer, yerde seker.
@@ -2747,6 +3291,10 @@ class UIScene extends Phaser.Scene {
     this.potM = this.add.image(0, 0, 'ui_pot_mp').setDepth(6);
     this.fhTx = this.add.text(0, 0, '', ts(13)).setOrigin(1, 1).setDepth(7);
     this.fmTx = this.add.text(0, 0, '', ts(13)).setOrigin(1, 1).setDepth(7);
+    // Mini harita (sağ üst, bölge adının altında): harita değişince bir kez çizilir, üstüne işaretler
+    this.mini = this.add.image(0, 0, '__WHITE').setOrigin(0).setDepth(6).setVisible(false);
+    this.mg = this.add.graphics().setDepth(7);
+    this.miniVer = -1;
 
     this.js = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
     this.btn = { a: null, s: null };
@@ -2757,7 +3305,7 @@ class UIScene extends Phaser.Scene {
     this.input.on('pointerdown', p => {
       Sfx.unlock();
       if (Settings.open) return;
-      if (State.dead) { Save.resume = !!(Save.data && Save.data.cls === CHAR); this.scene.get('Game').scene.restart(); return; }
+      if (State.dead) { Save.resume = !!(Save.data && Save.data.cls === CHAR); Save.died = true; this.scene.get('Game').scene.restart(); return; }
       const L = this.layout(), d = Phaser.Math.Distance.Between;
       const inBox = (b, s) => Math.abs(p.x - b.x) <= s / 2 + 5 && Math.abs(p.y - b.y) <= s / 2 + 5;
       if (inBox(L.gear, L.bs)) { toggleSettings(this); }
@@ -2836,19 +3384,60 @@ class UIScene extends Phaser.Scene {
     g.fillStyle(0xffffff, 0.06).fillRect(x, y, s, s / 2);
   }
 
+  // Mini harita resmi: harita izometrik (oyundaki gibi eşkenar dörtgen) çizilir, her karo 2x1 piksel
+  buildMini(G) {
+    const N = G.N, cv = document.createElement('canvas'); cv.width = N * 2; cv.height = N;
+    const c = cv.getContext('2d');
+    const COL = { [GR.grass]: '#4c6a32', [GR.forest]: '#33492a', [GR.path]: '#9a8050', [GR.stone]: '#8a8690', [GR.water]: '#3a6a98', [GR.bridge]: '#8a6038' };
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const v = G.grid[j][i];
+      if (G.ground) c.fillStyle = v === 2 ? '#1e3018' : v === 1 && G.ground[j][i] !== GR.water ? '#a06a48' : COL[G.ground[j][i]];
+      else c.fillStyle = v === 1 ? '#16141c' : v === 2 ? '#4a4658' : '#5a5668';
+      c.fillRect(i - j + N - 1, Math.floor((i + j) / 2), 2, 1);
+    }
+    if (this.textures.exists('minimap')) { this.mini.setTexture('__WHITE'); this.textures.remove('minimap'); }
+    this.textures.addCanvas('minimap', cv);
+    this.mini.setTexture('minimap');
+    this.miniVer = G.mapVer;
+  }
+
+  drawMini(L, G) {
+    const mg = this.mg; mg.clear();
+    if (!G || !G.grid || !G.N || !G.p) { this.mini.setVisible(false); return; }
+    if (G.mapVer !== this.miniVer) this.buildMini(G);
+    const N = G.N, mw = Math.round(Phaser.Math.Clamp(L.w * 0.17, 96, 150)), sc = mw / (N * 2), mh = N * sc;
+    const x0 = L.rx - 12 - mw, y0 = this.zoneTxt.y + 20;
+    uiPanel(this.g, x0 - 4, y0 - 4, mw + 8, mh + 8, { noStuds: true, fill: 0x0c0a10 });
+    this.mini.setVisible(true).setPosition(x0, y0).setScale(sc).setAlpha(0.92);
+    const pt = (x, y) => { const i = x / TILE, j = y / TILE; return { x: x0 + (i - j + N) * sc, y: y0 + (i + j) / 2 * sc }; };
+    for (const e of G.enemies) { const q = pt(e.x, e.y); mg.fillStyle(e.boss ? 0xff3030 : 0xd04040, 1).fillCircle(q.x, q.y, e.boss ? 3 : 1.2); }
+    if (G.inWorld() && G.W) for (const gt of G.W.gates) {
+      const q = pt(gt.fx, gt.fy), done = State.cleared[gt.zone];
+      mg.fillStyle(0x000000, 1).fillRect(q.x - 3.5, q.y - 3.5, 7, 7);
+      mg.fillStyle(done ? 0x6ad86a : zoneOf(gt.zone).torch, 1).fillRect(q.x - 2.5, q.y - 2.5, 5, 5);
+    }
+    if (G.inWorld() && G.W) { const q = pt(G.W.town.x, G.W.town.y); mg.lineStyle(1, 0xffe27a, 0.9).strokeCircle(q.x, q.y, 4); }
+    if (G.exit) { const q = pt(G.exit.x, G.exit.y); mg.fillStyle(0x7ad0ff, 1).fillCircle(q.x, q.y, 2.5); }
+    if (G.portal) { const q = pt(G.portal.x, G.portal.y); mg.fillStyle(0xffe27a, 1).fillCircle(q.x, q.y, 3); }
+    const q = pt(G.p.x, G.p.y);
+    mg.fillStyle(0x000000, 1).fillCircle(q.x, q.y, 3.2);
+    mg.fillStyle(0xffffff, 1).fillCircle(q.x, q.y, 2.2);
+  }
+
   // Karanlık resmini oyuncunun ekrandaki yerine koyar. Ekran boyutu / zoom değişince resim yeniden çizilir.
   drawDarkness(L) {
     const G = this.scene.get('Game'), D = this.dark;
-    if (!G || !G.p || !G.cameras.main || BAL.darkness <= 0) { D.setVisible(false); return; }
+    const dk = G && G.darkness !== undefined ? G.darkness : BAL.darkness, lr = (G && G.lightR) || BAL.playerLight;   // dünyada daha aydınlık
+    if (!G || !G.p || !G.cameras.main || dk <= 0) { D.setVisible(false); return; }
     const W = Math.ceil(L.w), H = Math.ceil(L.h), cam = G.cameras.main, z = cam.zoom;
-    const key = W + 'x' + H + 'x' + z.toFixed(2);
+    const key = W + 'x' + H + 'x' + z.toFixed(2) + 'x' + dk + 'x' + lr;
     if (this.darkKey !== key) {
       this.darkKey = key;
       // ekranın 2 katı büyüklükte: oyuncu ekranın neresinde olursa olsun her yeri kaplar
-      const cw = W * 2, ch = H * 2, R = BAL.playerLight * z;
+      const cw = W * 2, ch = H * 2, R = lr * z;
       const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
       const c = cv.getContext('2d');
-      c.fillStyle = `rgba(6,4,10,${BAL.darkness})`; c.fillRect(0, 0, cw, ch);
+      c.fillStyle = `rgba(6,4,10,${dk})`; c.fillRect(0, 0, cw, ch);
       c.globalCompositeOperation = 'destination-out';
       const gr = c.createRadialGradient(cw / 2, ch / 2, 0, cw / 2, ch / 2, R);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,1)');
@@ -2900,8 +3489,12 @@ class UIScene extends Phaser.Scene {
     const fs = this.showFs();
     if (fs) this.boxBtn(L.fs.x, L.fs.y, L.bs);
     this.icFs.setPosition(L.fs.x, L.fs.y).setVisible(fs);
-    const zt = `${t('zone')} ${State.zone + 1} · ${zoneOf(State.zone)[LANG]}`;
+    // Dünyada bölge adı; zindanda zindan adı + boss'a kalan düşman sayısı
+    const Gm = this.scene.get('Game'), world = Gm && Gm.inWorld && Gm.inWorld();
+    const zt = world ? REGIONS[Math.max(0, Gm.regionNow)][LANG]
+      : `${zoneOf(State.zone)[LANG]}` + (Gm && !Gm.bossUp ? ` · ${Gm.dunKills || 0}/${BAL.dunKills}` : '');
     this.zoneTxt.setPosition(L.rx - 12, L.gear.y + L.bs / 2 + 8); if (this.zoneTxt.text !== zt) this.zoneTxt.setText(zt);
+    this.drawMini(L, Gm);
 
     // ---- Bildirim şeridi ----
     const show = State.toastT > 0;
