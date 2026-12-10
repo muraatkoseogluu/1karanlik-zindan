@@ -1,7 +1,7 @@
 // Çevrimdışı önbellek (service worker). Ana ekrandan açılan oyun internet yokken de çalışsın diye.
 // Önce internetten dener (güncelleme gelsin), olmazsa önbellekteki kopyayı verir.
 // Dosya listesi değişirse CACHE adındaki sürümü artır.
-const CACHE = 'kz-v7';
+const CACHE = 'kz-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
