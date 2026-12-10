@@ -222,7 +222,7 @@ const BAL = {
   flaskMana: 0.5,       // mana iksiri: maksimum mananın %50'si
   flaskTime: 1.5,       // iksirin etkisini yaydığı süre (sn)
   // Görsel: karanlık katmanı (0 = yok, 1 = zifiri) ve oyuncunun ışık yarıçapı (dünya birimi)
-  darkness: 0.62,
+  darkness: 0.5,
   playerLight: 200,
   // Eşya bonusları: [en az, en çok] bonus sayısı -> Normal, Büyülü, Nadir
   modCount: [[0, 0], [1, 2], [3, 4]],
@@ -2169,9 +2169,10 @@ class UIScene extends Phaser.Scene {
   constructor() { super('UI'); }
 
   create() {
-    // Karanlık katmanı: ekranı karartır, oyuncu / meşale / mum / portal / eşya çevresinde ışık deliği açılır
-    this.dark = this.add.renderTexture(0, 0, this.scale.width, this.scale.height).setOrigin(0).setDepth(-1);
-    this.lightImg = this.make.image({ key: 'light', add: false });
+    // Karanlık katmanı: ortası delik, bir kez çizilen büyük resim; oyuncuyu takip eder (her karede çizim yok → hızlı).
+    // Meşale ve mumların ışığı oyun sahnesindeki parlayan (ADD) görüntülerle verilir.
+    this.dark = this.add.image(0, 0, '__WHITE').setDepth(-1).setVisible(false);
+    this.darkKey = '';
     this.vig = this.add.image(0, 0, 'vig').setOrigin(0).setDepth(0);
     this.g = this.add.graphics().setDepth(5);
     // Portre: karakter dokusunun baş kısmı kırpılıp büyütülür
@@ -2282,27 +2283,30 @@ class UIScene extends Phaser.Scene {
     g.fillStyle(0xffffff, 0.06).fillRect(x, y, s, s / 2);
   }
 
-  // Oyun kamerasına göre ışık kaynaklarını ekrana çevirip karanlıkta delik açar
+  // Karanlık resmini oyuncunun ekrandaki yerine koyar. Ekran boyutu / zoom değişince resim yeniden çizilir.
   drawDarkness(L) {
     const G = this.scene.get('Game'), D = this.dark;
-    if (!G || !G.p || !G.cameras.main) return;
-    const W = Math.ceil(L.w), H = Math.ceil(L.h);
-    if (D.width !== W || D.height !== H) D.resize(W, H);
-    const cam = G.cameras.main, wv = cam.worldView, z = cam.zoom, tm = this.time.now / 1000;
-    D.clear().fill(0x06040a, BAL.darkness);
-    const img = this.lightImg;
-    const hole = (x, y, r) => {
-      const sx = (x - wv.x) * z, sy = (y - wv.y) * z, R = r * z;
-      if (sx < -R || sy < -R || sx > W + R || sy > H + R) return;
-      img.setScale(R * 2 / 128);
-      D.erase(img, sx, sy);
-    };
-    const ps = G.p.sprite;
-    hole(ps.x, ps.y - 14, BAL.playerLight * (1 + Math.sin(tm * 2) * 0.02));
-    for (const l of G.lights) hole(l.x, l.y, l.r * (0.93 + Math.sin(tm * 9 + l.ph) * 0.07));
-    if (G.portal) hole(G.portal.ring.x, G.portal.ring.y, 150);
-    for (const d of G.drops) hole(d.sprite.x, d.sprite.y, 36);
-    for (const b of G.projs) hole(b.sprite.x, b.sprite.y, 45);
+    if (!G || !G.p || !G.cameras.main || BAL.darkness <= 0) { D.setVisible(false); return; }
+    const W = Math.ceil(L.w), H = Math.ceil(L.h), cam = G.cameras.main, z = cam.zoom;
+    const key = W + 'x' + H + 'x' + z.toFixed(2);
+    if (this.darkKey !== key) {
+      this.darkKey = key;
+      // ekranın 2 katı büyüklükte: oyuncu ekranın neresinde olursa olsun her yeri kaplar
+      const cw = W * 2, ch = H * 2, R = BAL.playerLight * z;
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const c = cv.getContext('2d');
+      c.fillStyle = `rgba(6,4,10,${BAL.darkness})`; c.fillRect(0, 0, cw, ch);
+      c.globalCompositeOperation = 'destination-out';
+      const gr = c.createRadialGradient(cw / 2, ch / 2, 0, cw / 2, ch / 2, R);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,1)');
+      gr.addColorStop(0.78, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = gr; c.fillRect(cw / 2 - R, ch / 2 - R, R * 2, R * 2);
+      if (this.textures.exists('darkmask')) { D.setTexture('__WHITE'); this.textures.remove('darkmask'); }
+      this.textures.addCanvas('darkmask', cv);
+      D.setTexture('darkmask');
+    }
+    const ps = G.p.sprite, wv = cam.worldView;
+    D.setVisible(true).setPosition((ps.x - wv.x) * z, (ps.y - 14 - wv.y) * z);
   }
 
   update() {
