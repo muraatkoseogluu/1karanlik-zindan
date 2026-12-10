@@ -55,10 +55,12 @@ Object.assign(GameScene.prototype, {
     State.xp += e.xp || 20;
     while (State.xp >= State.xpNext) {
       State.xp -= State.xpNext; State.level++; State.xpNext = Math.floor(State.xpNext * 1.4);
-      State.maxHp += BAL.hpPerLevel; State.maxMp += BAL.mpPerLevel; State.hp = maxHpTotal(); State.mp = State.maxMp;
+      State.maxHp += BAL.hpPerLevel; State.maxMp += BAL.mpPerLevel; State.hp = maxHpTotal(); State.mp = maxMpTotal();
       this.toast(`${t('levelUp')} ${State.level}!`, '#ffffff'); this.fxCircle(this.p.x, this.p.y, 70, 0xffffaa);
       if (State.level % 5 === 0) this.spawnBoss(State.level / 5);
     }
+    // İksir şarjı: boss hepsini doldurur, çağrılan (minion) düşman yarım şarj verir
+    this.fillFlasks(e.boss ? BAL.flaskMax : e.minion ? BAL.flaskPerKill / 2 : BAL.flaskPerKill);
     if (e.boss) this.openPortal(e.x, e.y);
     if (!e.minion && (e.boss || Math.random() < 0.4)) {
       const item = rollItem(State.level, CHAR, !!e.boss);

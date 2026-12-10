@@ -33,5 +33,21 @@ function rollItem(level, cls = CHAR, boss = false) {
   else r = Math.random() < 0.7 ? 0 : 1;
   const pool = ITEMS.filter(d => d.r === r && (!d.cls || d.cls.includes(cls)));
   const def = Phaser.Utils.Array.GetRandom(pool);
-  return { ...def, rarity: RARITIES[r], ilvl: level };
+  const [lo, hi] = BAL.modCount[r];
+  const n = lo + Math.floor(Math.random() * (hi - lo + 1));
+  return { ...def, rarity: RARITIES[r], ilvl: level, mods: rollMods(def.slot, n, level),
+    pre: r === 2 ? 1 + Math.floor(Math.random() * 5) : 0 };   // nadir eşyaya isim sıfatı (p1..p5)
+}
+
+// Yuvaya uygun, birbirinden farklı n bonus seçer ve değerlerini eşya seviyesine göre atar.
+function rollMods(slot, n, level) {
+  const keys = (SLOT_MODS[slot] || []).slice();
+  Phaser.Utils.Array.Shuffle(keys);
+  return keys.slice(0, n).map(k => {
+    const m = MODS[k];
+    let v = (m.lo + m.per * level) * (0.6 + 0.4 * Math.random());
+    v = m.dec ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v));
+    if (m.cap) v = Math.min(v, m.cap);
+    return { k, v };
+  });
 }

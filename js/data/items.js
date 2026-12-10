@@ -50,15 +50,55 @@ const WEAPON_POS = {
 };
 
 const BAG_MAX = 12;
-const itemName = it => it[LANG];
-// Eşyanın istatistik yazısı, örn. "⚔8" veya "🛡5"
+
+// ===== RASTGELE BONUSLAR (mod) =====
+// Büyülü (mavi) eşya 1-2, Nadir (sarı) eşya 3-4 rastgele bonus taşır (sayılar BAL'da).
+// Değer = (lo + per × eşya seviyesi) × %60-100 rastgele; cap = üst sınır. Anahtar, eşyanın kendi istatistik adıyla aynıdır.
+// Yeni bonus: buraya bir satır + SLOT_MODS'a ekle + i18n'e 'm_<anahtar>' + etkisini oyunda uygula (gearSum ile oku).
+const MODS = {
+  dmg:   { lo: 1,   per: 0.5,  icon: '⚔' },                         // ek saldırı hasarı
+  hp:    { lo: 5,   per: 3,    icon: '❤' },                         // maksimum can
+  def:   { lo: 1,   per: 0.4,  icon: '🛡' },                         // savunma
+  mp:    { lo: 5,   per: 2,    icon: '💧' },                        // maksimum mana
+  spd:   { lo: 3,   per: 0.4,  icon: '👢', unit: '%', cap: 15 },     // hareket hızı
+  crit:  { lo: 2,   per: 0.3,  icon: '💥', unit: '%', cap: 15 },     // kritik şansı
+  as:    { lo: 4,   per: 0.6,  icon: '⚡', unit: '%', cap: 25 },     // saldırı hızı
+  regen: { lo: 0.2, per: 0.08, icon: '✚', unit: '/s', dec: true, cap: 3 }   // saniyede can yenileme (Sv10'da en çok ~1/s)
+};
+// Hangi yuvada hangi bonuslar çıkabilir
+const SLOT_MODS = {
+  weapon: ['dmg', 'as', 'crit', 'hp'],
+  offhand: ['def', 'hp', 'regen'],
+  head: ['hp', 'def', 'mp', 'regen'],
+  body: ['def', 'hp', 'regen', 'mp'],
+  feet: ['spd', 'def', 'hp'],
+  ring: ['crit', 'as', 'mp', 'dmg', 'regen']
+};
+const fmtMod = (k, v) => `${MODS[k].icon}+${MODS[k].dec ? v.toFixed(1) : v}${MODS[k].unit || ''}`;
+
+// Nadir eşyaların adının başına sıfat gelir (i18n p1..p5), örn. "Kanlı Çelik Pala"
+const itemName = it => it.pre ? t('p' + it.pre) + (LANG === 'de' ? '' : ' ') + it[LANG] : it[LANG];
+// Eşyanın temel istatistik yazısı, örn. "⚔8" veya "🛡5"
 const itemStat = it => (it.dmg ? ` ⚔${it.dmg}` : '') + (it.def ? ` 🛡${it.def}` : '') +
   (it.hp ? ` ❤+${it.hp}` : '') + (it.spd ? ` 👢+${it.spd}%` : '') + (it.crit ? ` 💥${it.crit}%` : '');
+// Listelerde kısa gösterim: temel istatistik + bonus sayısı (✦2)
+const itemTag = it => itemStat(it) + (it.mods && it.mods.length ? ` ✦${it.mods.length}` : '');
+// Ayrıntı kutusu için bonus satırları
+const modLines = it => (it.mods || []).map(m => `${t('m_' + m.k)} ${fmtMod(m.k, m.v)}`);
+
+// Bir eşyanın bir istatistiği: temel değer + aynı anahtardaki bonuslar
+const statOf = (it, k) => (it[k] || 0) + (it.mods || []).reduce((a, m) => a + (m.k === k ? m.v : 0), 0);
 // Takılı eşyalardan gelen toplam bonuslar
-const gearHp = () => Object.values(State.equip).reduce((a, it) => a + (it.hp || 0), 0);
-const gearSpd = () => Object.values(State.equip).reduce((a, it) => a + (it.spd || 0), 0);
-const gearCrit = () => Object.values(State.equip).reduce((a, it) => a + (it.crit || 0), 0);
+const gearSum = k => Object.values(State.equip).reduce((a, it) => a + statOf(it, k), 0);
+const gearHp = () => gearSum('hp');
+const gearMp = () => gearSum('mp');
+const gearSpd = () => gearSum('spd');
+const gearCrit = () => Math.min(75, gearSum('crit'));
+const gearDmg = () => gearSum('dmg');
+const gearDef = () => gearSum('def');
+const gearAs = () => Math.min(100, gearSum('as'));       // saldırı hızı %: bekleme süresi / (1 + as/100)
+const gearRegen = () => Math.round(gearSum('regen') * 10) / 10;
 const maxHpTotal = () => State.maxHp + gearHp();   // State.maxHp = seviyeden gelen taban can
-const gearDmg = () => (State.equip.weapon && State.equip.weapon.dmg) || 0;
-const gearDef = () => Object.values(State.equip).reduce((a, it) => a + (it.def || 0), 0);
-const itemRank = it => RARITIES.indexOf(it.rarity) * 1000 + it.ilvl;
+const maxMpTotal = () => State.maxMp + gearMp();   // State.maxMp = seviyeden gelen taban mana
+// Otomatik takma ve çanta temizliği için değer: nadirlik > eşya seviyesi > bonus sayısı
+const itemRank = it => RARITIES.indexOf(it.rarity) * 1000 + it.ilvl * 10 + (it.mods ? it.mods.length : 0);

@@ -27,6 +27,14 @@ const Sfx = {
         f.frequency.setValueAtTime(2500, now); f.frequency.exponentialRampToValueAtTime(700, now + len);
         g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + len);
         src.connect(f); f.connect(g); src.start(now);
+      } else if (kind === 'drink') {   // iksir: yükselen iki "bloop"
+        for (let i = 0; i < 2; i++) {
+          const o = c.createOscillator(), t0 = now + i * 0.09;
+          o.type = 'sine';
+          o.frequency.setValueAtTime(300 + i * 160, t0); o.frequency.exponentialRampToValueAtTime(700 + i * 200, t0 + 0.08);
+          o.connect(g); o.start(t0); o.stop(t0 + 0.1);
+        }
+        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       } else {
         const o = c.createOscillator();
         o.type = 'sawtooth';

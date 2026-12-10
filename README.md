@@ -11,7 +11,8 @@ Alternatif: `python3 -m http.server 8000` veya `serve.ps1` ile `http://localhost
 
 ## Kontroller
 - Mobil: sol yarıda sürükle = joystick, sağdaki butonlar = saldırı / mavi yetenek, ⚙ = ayarlar, 🎒 = eşyalar
-- Masaüstü: ok tuşları = hareket, Q = saldırı, W = mavi yetenek, K = eşya menüsü, ESC = ayarlar
+- Masaüstü: ok tuşları = hareket, Q = saldırı, W = mavi yetenek, 1 = can iksiri, 2 = mana iksiri, K = eşya menüsü, ESC = ayarlar
+- İksirler (mobil): saldırı düğmesinin üstündeki kırmızı (can) ve mavi (mana) daireler
 
 ## Klasör yapısı
 Yükleme sırası `index.html` içindeki `<script>` sırasıdır: önce veri, sonra çekirdek, sonra sahneler, en son `main.js`.
@@ -71,6 +72,18 @@ Yükleme sırası `index.html` içindeki `<script>` sırasıdır: önce veri, so
 - Tam ekran `js/core/fullscreen.js` (FS): telefon tarayıcıları tam ekranı sadece parmak kalkarken verir, bu yüzden
   düğmeler `FS.request()` ile istek bırakır, iş DOM `touchend/pointerup` dinleyicisinde yapılır. HUD'da ⛶ düğmesi
   (destekleniyorsa ve tam ekran değilse görünür). iPhone Safari sayfa tam ekranını desteklemez.
+
+## İksirler ve rastgele eşya bonusları (v0.10)
+- **İksirler:** can ve mana, en fazla 3'er şarj. Düşman öldürdükçe dolar (4 düşman = 1 şarj), boss ölünce ve
+  yeni bölüme geçince tamamen dolar. Etkisi 1.5 sn'ye yayılır. Sayılar `BAL.flask*` (balance.js).
+  Kod: `drinkFlask / updateFlasks / fillFlasks` (game.js), düğmeler `UIScene.layout().fh/fm`.
+- **Bonuslar (mod):** Büyülü eşya 1-2, Nadir eşya 3-4 rastgele bonus taşır (`BAL.modCount`). Bonus türleri ve
+  değerleri `MODS`, hangi yuvada çıkacağı `SLOT_MODS` (items.js). Nadir eşyanın adına sıfat gelir (Kanlı, Gölge...).
+  Bonus türleri: hasar, can, savunma, mana, hareket hızı, kritik, saldırı hızı, can yenileme.
+  Toplamlar `gearSum(anahtar)` ile okunur; `statOf(eşya, anahtar)` = temel değer + bonuslar.
+- **Eşya menüsü:** ilk dokunuş ayrıntı kutusunda bonusları gösterir, ikinci dokunuş takar/çıkarır.
+  Yatay ekranda geniş düzen (`ITEMS_LAYOUT.wide`), dikeyde dar düzen.
+- Kayıt: eşya bonusları (`m`), isim sıfatı (`p`) ve iksir şarjları saklanır; eski kayıtlar bonussuz yüklenir.
 
 ## Ana ekrana ekleme / iPhone tam ekran (v0.9)
 - `manifest.webmanifest` + `icons/` (simgeler `tools/make-icons.ps1` ile Kemik Kral sprite'ından çizilir) + `sw.js`

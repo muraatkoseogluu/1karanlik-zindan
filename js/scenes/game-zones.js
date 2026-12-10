@@ -63,6 +63,7 @@ Object.assign(GameScene.prototype, {
   nextZone() {
     this.cameras.main.flash(350, 170, 110, 255);
     Sfx.play('special');
+    this.fillFlasks(BAL.flaskMax);   // yeni bölüme iksirler dolu girilir
     this.loadZone(State.zone + 1);
     Save.write();
   }

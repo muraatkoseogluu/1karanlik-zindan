@@ -30,11 +30,18 @@ const Save = {
   hasProgress() { return State.level > 1 || State.xp > 0 || State.inv.length > 0 || Object.keys(State.equip).length > 0; },
 
   snapshot() {
-    const pack = it => ({ id: it.id, ilvl: it.ilvl });
+    // m: bonuslar [[anahtar, değer], ...], p: nadir isim sıfatı. Eski kayıtlarda yoktur (bonussuz yüklenir).
+    const pack = it => {
+      const o = { id: it.id, ilvl: it.ilvl };
+      if (it.mods && it.mods.length) o.m = it.mods.map(m => [m.k, m.v]);
+      if (it.pre) o.p = it.pre;
+      return o;
+    };
     const equip = {};
     for (const k in State.equip) equip[k] = pack(State.equip[k]);
     return { v: this.VERSION, cls: CHAR, level: State.level, xp: State.xp, xpNext: State.xpNext,
-      maxHp: State.maxHp, maxMp: State.maxMp, zone: State.zone, inv: State.inv.map(pack), equip, t: Date.now() };
+      maxHp: State.maxHp, maxMp: State.maxMp, zone: State.zone, inv: State.inv.map(pack), equip,
+      flask: { hp: State.flask.hp, mp: State.flask.mp }, t: Date.now() };
   },
   write() {
     if (this.noWrite || State.dead || !this.hasProgress()) return;
@@ -49,13 +56,17 @@ const Save = {
     if (!d || d.cls !== CHAR) return false;
     const mk = o => {
       const def = ITEMS.find(i => i.id === o.id);
-      return def ? { ...def, rarity: RARITIES[def.r], ilvl: o.ilvl } : null;
+      if (!def) return null;
+      const mods = (o.m || []).filter(([k]) => MODS[k]).map(([k, v]) => ({ k, v }));
+      return { ...def, rarity: RARITIES[def.r], ilvl: o.ilvl, mods, pre: o.p || 0 };
     };
     Object.assign(State, { level: d.level, xp: d.xp, xpNext: d.xpNext, maxHp: d.maxHp, maxMp: d.maxMp, zone: d.zone || 0 });
     State.hp = State.maxHp; State.mp = State.maxMp;
     State.inv = d.inv.map(mk).filter(Boolean);
     for (const k in d.equip) { const it = mk(d.equip[k]); if (it) State.equip[k] = it; }
-    State.hp = maxHpTotal();   // kask bonusu dahil tam can
+    State.hp = maxHpTotal();   // eşya bonusları dahil tam can ve mana
+    State.mp = maxMpTotal();
+    if (d.flask) for (const k of ['hp', 'mp']) if (typeof d.flask[k] === 'number') State.flask[k] = Math.min(BAL.flaskMax, Math.max(0, d.flask[k]));
     return true;
   },
 

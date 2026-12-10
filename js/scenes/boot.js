@@ -169,8 +169,13 @@ class BootScene extends Phaser.Scene {
     c.fillStyle = gr; c.fillRect(0, 0, 256, 256); ct.refresh();
 
     makeEnemyTextures(this);
+    makeUiTextures(this);   // arayüz ve eşya simgeleri (uikit.js)
 
     Save.boot();
-    this.scene.start(Save.hasLang ? 'Char' : 'Lang');
+    // Piksel yazı tipi yüklenmeden metin çizilirse yedek yazı tipiyle kalır: önce onu bekle (en çok 1.5 sn)
+    let started = false;
+    const go = () => { if (started) return; started = true; this.scene.start(Save.hasLang ? 'Char' : 'Lang'); };
+    FONT_READY.then(go);
+    this.time.delayedCall(1500, go);
   }
 }

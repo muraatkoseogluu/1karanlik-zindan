@@ -15,7 +15,7 @@ class GameScene extends Phaser.Scene {
       sprite: this.add.sprite(0, 0, CHARS[CHAR].tex).setOrigin(0.5, 0.875) };
     this.spawnT = 0;
     this.fx = this.add.graphics().setDepth(1e6);
-    this.keys = this.input.keyboard.addKeys('W,Q,UP,DOWN,LEFT,RIGHT');
+    this.keys = this.input.keyboard.addKeys('W,Q,UP,DOWN,LEFT,RIGHT,ONE,TWO');   // 1 = can iksiri, 2 = mana iksiri
     this.loadZone(State.zone);   // harita, meşaleler ve ilk düşmanlar game-zones.js içinde
 
     this.cameras.main.startFollow(this.p.sprite, true, 0.12, 0.12);
@@ -162,7 +162,7 @@ class GameScene extends Phaser.Scene {
   }
   // ---------- Oyuncu ----------
   attack() {
-    const p = this.p, C = CHARS[CHAR]; p.atkCd = C.cd; Sfx.play('attack');
+    const p = this.p, C = CHARS[CHAR]; p.atkCd = C.cd / (1 + gearAs() / 100); Sfx.play('attack');   // ⚡ saldırı hızı bonusu
     if (C.ranged) return this.shoot(C);
     const reach = { x: p.x + p.face.x * 26, y: p.y + p.face.y * 26 };
     this.fxCircle(reach.x, reach.y, 24, 0xffffff);
@@ -210,6 +210,26 @@ class GameScene extends Phaser.Scene {
     const p = this.p, C = CHARS[CHAR]; p.spCd = C.spCd; State.mp -= C.spCost; Sfx.play('special');
     this.startSkill(C);
   }
+  // ---------- İksirler ----------
+  // En az 1 dolu şarj varsa ve o iksir şu an etkide değilse içilir; etkisi BAL.flaskTime saniyeye yayılır.
+  drinkFlask(k) {
+    const f = State.flask;
+    if (f[k] < 1 || State.flaskT[k] > 0) return;
+    f[k] -= 1; State.flaskT[k] = BAL.flaskTime;
+    Sfx.play('drink');
+    this.fxCircle(this.p.x, this.p.y, 30, k === 'hp' ? 0xff4444 : 0x4a7bff);
+  }
+  updateFlasks(dt) {
+    const T = State.flaskT;
+    if (T.hp > 0) { const s = Math.min(dt, T.hp); T.hp -= dt; State.hp = Math.min(maxHpTotal(), State.hp + BAL.flaskHeal * maxHpTotal() * s / BAL.flaskTime); }
+    if (T.mp > 0) { const s = Math.min(dt, T.mp); T.mp -= dt; State.mp = Math.min(maxMpTotal(), State.mp + BAL.flaskMana * maxMpTotal() * s / BAL.flaskTime); }
+    if (T.hp < 0) T.hp = 0; if (T.mp < 0) T.mp = 0;
+  }
+  // Düşman ölünce şarj kazanılır (amt = BAL.flaskMax tamamen doldurur)
+  fillFlasks(amt) {
+    for (const k of ['hp', 'mp']) State.flask[k] = Math.min(BAL.flaskMax, State.flask[k] + amt);
+  }
+
   hurtPlayer(dmg) {
     const def = gearDef();   // savunma gelen hasarı yüzde olarak düşürür: def / (def + defK)
     dmg = Math.max(1, Math.round(dmg * (1 - def / (def + BAL.defK))));
@@ -240,9 +260,13 @@ class GameScene extends Phaser.Scene {
       }
       if ((Controls.attack || k.Q.isDown) && p.atkCd <= 0) this.attack();
       if ((Controls.special || k.W.isDown) && p.spCd <= 0 && State.mp >= CHARS[CHAR].spCost) this.special();
-      State.mp = Math.min(State.maxMp, State.mp + 4 * dt);
-      State.hp = Math.min(maxHpTotal(), State.hp + 0.5 * dt);
+      if (Controls.flaskHp || Phaser.Input.Keyboard.JustDown(k.ONE)) this.drinkFlask('hp');
+      if (Controls.flaskMp || Phaser.Input.Keyboard.JustDown(k.TWO)) this.drinkFlask('mp');
+      State.mp = Math.min(maxMpTotal(), State.mp + BAL.mpRegen * dt);
+      State.hp = Math.min(maxHpTotal(), State.hp + (BAL.hpRegen + gearRegen()) * dt);
+      this.updateFlasks(dt);
     }
+    Controls.flaskHp = false; Controls.flaskMp = false;
     if (p.skill && !State.dead) { // süreli yetenekler
       const sk = p.skill; sk.t -= dt; sk.tick -= dt;
       if (CHAR === 'warrior') {
@@ -287,7 +311,7 @@ class GameScene extends Phaser.Scene {
     for (let i = this.drops.length - 1; i >= 0; i--) {
       const dr = this.drops[i];
       if (!State.dead && Math.hypot(dr.x - p.x, dr.y - p.y) < 22) {
-        State.inv.push(dr.item); equipItem(dr.item, true); trimBag(); this.toast(`${t(dr.item.rarity.key)}: ${itemName(dr.item)}${itemStat(dr.item)}`, dr.item.rarity.css);
+        State.inv.push(dr.item); equipItem(dr.item, true); trimBag(); this.toast(`${t(dr.item.rarity.key)}: ${itemName(dr.item)}${itemTag(dr.item)}`, dr.item.rarity.css);
         dr.sprite.destroy(); this.drops.splice(i, 1);
       }
     }

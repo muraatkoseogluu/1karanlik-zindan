@@ -14,7 +14,7 @@ Proje sahibi Türkçe konuşur: **kullanıcıyla her zaman Türkçe konuş**, ko
 - Telefonda hızlı deneme için özel Claude sayfası: https://claude.ai/artifact/TFmSULBRbYsmgy6pvpEiDQ (slug d49d6790-3a1f-4479-8270-550f019109eb; `karanlik-zindan.html` ile güncellenir).
 
 ## Yapı (js/)
-- `data/` : i18n.js (tr/en/de metinler), chars.js (3 sınıf), items.js (eşya kataloğu + bonuslar), enemies.js (düşman, boss, bölüm temaları), balance.js (**tüm denge sayıları**), world.js
+- `data/` : i18n.js (tr/en/de metinler), chars.js (3 sınıf), items.js (eşya kataloğu + rastgele bonuslar MODS/SLOT_MODS + gearSum), enemies.js (düşman, boss, bölüm temaları), balance.js (**tüm denge sayıları**), world.js
 - `core/` : state.js, inventory.js, gear.js, sfx.js (WebAudio efektleri + ayarlar), music.js (kodla üretilen müzik), menus.js, save.js (localStorage kayıt)
 - `scenes/`: boot.js + boot-enemies.js (tüm görseller kodla çizilir), lang, char, game.js (+ game-zones.js, game-enemies.js eklentileri), ui.js (HUD/joystick), settings-menu.js, items-menu.js
 - `main.js`: Phaser başlatma, güvenli alan (SAFE), kayıt olayları.
@@ -31,6 +31,8 @@ Proje sahibi Türkçe konuşur: **kullanıcıyla her zaman Türkçe konuş**, ko
 ## Sıradaki işler (önerilen sıra)
 1. ~~Phaser'ı yerel dosyadan yükle~~ — yapıldı (v0.8, `vendor/phaser.min.js`).
 2. Capacitor (Node.js kurulumu gerekir) ile Android (ve Mac varsa iOS) paketleme: uygulama adı, simge, açılış ekranı, yatay ekran kilidi, tam ekran.
-3. Dengeyi gerçek oyunla test et (boss süreleri, düşman hasarı).
-4. Yeni içerik: daha fazla eşya/bonus, düşman, bölüm.
+3. Dengeyi gerçek oyunla test et (boss süreleri, düşman hasarı) — kullanıcı oynayıp not verecek.
+4. Yeni içerik: ~~iksirler, rastgele eşya bonusları~~ (v0.10 yapıldı); sırada seviye puanı, altın/satıcı, düşman, bölüm.
+- Önizleme tarayıcısı gizliyken oyun saniyede birkaç kare çalışır: zamana bağlı testleri doğrudan fonksiyon çağırarak yap.
+- Her değişiklikten sonra: build.ps1 → kullanıcı `yayin/index.html`'i GitHub'a yükler.
 Mağaza maliyeti: Google Play 25$ tek sefer, Apple 99$/yıl (iOS için Mac gerekir).

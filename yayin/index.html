@@ -39,7 +39,9 @@ const I18N = {
     heroD_warrior: 'Yakın dövüş', heroD_archer: 'Yay ile uzaktan saldırı', heroD_mage: 'Büyü ile uzaktan saldırı',
     r0: 'Normal', r1: 'Büyülü', r2: 'Nadir',
     b0: 'Kılıç', b1: 'Yay', b2: 'Kalkan', b3: 'Miğfer', b4: 'Zırh', b5: 'Bot', b6: 'Yüzük', b7: 'Asa',
-    p0: 'Paslı', p1: 'Keskin', p2: 'Gölge', p3: 'Kadim', p4: 'Kanlı', p5: 'Lanetli' },
+    p0: 'Paslı', p1: 'Keskin', p2: 'Gölge', p3: 'Kadim', p4: 'Kanlı', p5: 'Lanetli',
+    m_dmg: 'Hasar', m_hp: 'Can', m_def: 'Savunma', m_mp: 'Mana', m_spd: 'Hareket hızı', m_crit: 'Kritik şansı', m_as: 'Saldırı hızı', m_regen: 'Can yenileme',
+    ilvl: 'Sv', tapHint: 'Bir eşyaya dokun: bonuslarını gör.\nAynı eşyaya tekrar dokun: tak / çıkar.', tapEquip: '▶ Takmak için tekrar dokun', tapUnequip: '▶ Çıkarmak için tekrar dokun' },
   en: { continue: 'Continue', lv: 'Lv', bag: 'Bag', dead: 'YOU DIED\nTap to restart', levelUp: 'Level',
     settings: 'Settings', language: 'Language', sound: 'Sound', on: 'On', off: 'Off', close: 'Close',
     chooseHero: 'Choose your hero', restart: 'Restart game', bossAppears: 'A BOSS appears!', music: 'Music', portalOpen: 'Portal opened! Step in for the next area', zone: 'Area',
@@ -47,7 +49,9 @@ const I18N = {
     heroD_warrior: 'Melee combat', heroD_archer: 'Ranged attacks with a bow', heroD_mage: 'Ranged spell attacks',
     r0: 'Normal', r1: 'Magic', r2: 'Rare',
     b0: 'Sword', b1: 'Bow', b2: 'Shield', b3: 'Helmet', b4: 'Armor', b5: 'Boots', b6: 'Ring', b7: 'Staff',
-    p0: 'Rusty', p1: 'Sharp', p2: 'Shadow', p3: 'Ancient', p4: 'Bloody', p5: 'Cursed' },
+    p0: 'Rusty', p1: 'Sharp', p2: 'Shadow', p3: 'Ancient', p4: 'Bloody', p5: 'Cursed',
+    m_dmg: 'Damage', m_hp: 'Life', m_def: 'Armour', m_mp: 'Mana', m_spd: 'Move speed', m_crit: 'Crit chance', m_as: 'Attack speed', m_regen: 'Life regen',
+    ilvl: 'iLvl', tapHint: 'Tap an item to see its bonuses.\nTap it again to equip / unequip.', tapEquip: '▶ Tap again to equip', tapUnequip: '▶ Tap again to unequip' },
   de: { continue: 'Weiter', lv: 'Lv', bag: 'Tasche', dead: 'DU BIST GESTORBEN\nZum Neustart tippen', levelUp: 'Stufe',
     settings: 'Einstellungen', language: 'Sprache', sound: 'Ton', on: 'An', off: 'Aus', close: 'Schließen',
     chooseHero: 'Wähle deinen Helden', restart: 'Neu starten', bossAppears: 'Ein BOSS erscheint!', music: 'Musik', portalOpen: 'Portal geöffnet! Tritt ein für den nächsten Bereich', zone: 'Bereich',
@@ -55,7 +59,9 @@ const I18N = {
     heroD_warrior: 'Nahkampf', heroD_archer: 'Fernkampf mit dem Bogen', heroD_mage: 'Fernkampf mit Zaubern',
     r0: 'Normal', r1: 'Magisch', r2: 'Selten',
     b0: 'Schwert', b1: 'Bogen', b2: 'Schild', b3: 'Helm', b4: 'Rüstung', b5: 'Stiefel', b6: 'Ring', b7: 'Stab',
-    p0: 'Rost-', p1: 'Scharf-', p2: 'Schatten-', p3: 'Uralt-', p4: 'Blut-', p5: 'Fluch-' }
+    p0: 'Rost-', p1: 'Scharf-', p2: 'Schatten-', p3: 'Uralt-', p4: 'Blut-', p5: 'Fluch-',
+    m_dmg: 'Schaden', m_hp: 'Leben', m_def: 'Rüstung', m_mp: 'Mana', m_spd: 'Laufgeschw.', m_crit: 'Kritchance', m_as: 'Angriffsgeschw.', m_regen: 'Lebensregeneration',
+    ilvl: 'Stufe', tapHint: 'Tippe auf einen Gegenstand für Boni.\nErneut tippen: anlegen / ablegen.', tapEquip: '▶ Erneut tippen zum Anlegen', tapUnequip: '▶ Erneut tippen zum Ablegen' }
 };
 let LANG = 'tr';
 
@@ -124,18 +130,58 @@ const WEAPON_POS = {
 };
 
 const BAG_MAX = 12;
-const itemName = it => it[LANG];
-// Eşyanın istatistik yazısı, örn. "⚔8" veya "🛡5"
+
+// ===== RASTGELE BONUSLAR (mod) =====
+// Büyülü (mavi) eşya 1-2, Nadir (sarı) eşya 3-4 rastgele bonus taşır (sayılar BAL'da).
+// Değer = (lo + per × eşya seviyesi) × %60-100 rastgele; cap = üst sınır. Anahtar, eşyanın kendi istatistik adıyla aynıdır.
+// Yeni bonus: buraya bir satır + SLOT_MODS'a ekle + i18n'e 'm_<anahtar>' + etkisini oyunda uygula (gearSum ile oku).
+const MODS = {
+  dmg:   { lo: 1,   per: 0.5,  icon: '⚔' },                         // ek saldırı hasarı
+  hp:    { lo: 5,   per: 3,    icon: '❤' },                         // maksimum can
+  def:   { lo: 1,   per: 0.4,  icon: '🛡' },                         // savunma
+  mp:    { lo: 5,   per: 2,    icon: '💧' },                        // maksimum mana
+  spd:   { lo: 3,   per: 0.4,  icon: '👢', unit: '%', cap: 15 },     // hareket hızı
+  crit:  { lo: 2,   per: 0.3,  icon: '💥', unit: '%', cap: 15 },     // kritik şansı
+  as:    { lo: 4,   per: 0.6,  icon: '⚡', unit: '%', cap: 25 },     // saldırı hızı
+  regen: { lo: 0.2, per: 0.08, icon: '✚', unit: '/s', dec: true, cap: 3 }   // saniyede can yenileme (Sv10'da en çok ~1/s)
+};
+// Hangi yuvada hangi bonuslar çıkabilir
+const SLOT_MODS = {
+  weapon: ['dmg', 'as', 'crit', 'hp'],
+  offhand: ['def', 'hp', 'regen'],
+  head: ['hp', 'def', 'mp', 'regen'],
+  body: ['def', 'hp', 'regen', 'mp'],
+  feet: ['spd', 'def', 'hp'],
+  ring: ['crit', 'as', 'mp', 'dmg', 'regen']
+};
+const fmtMod = (k, v) => `${MODS[k].icon}+${MODS[k].dec ? v.toFixed(1) : v}${MODS[k].unit || ''}`;
+
+// Nadir eşyaların adının başına sıfat gelir (i18n p1..p5), örn. "Kanlı Çelik Pala"
+const itemName = it => it.pre ? t('p' + it.pre) + (LANG === 'de' ? '' : ' ') + it[LANG] : it[LANG];
+// Eşyanın temel istatistik yazısı, örn. "⚔8" veya "🛡5"
 const itemStat = it => (it.dmg ? ` ⚔${it.dmg}` : '') + (it.def ? ` 🛡${it.def}` : '') +
   (it.hp ? ` ❤+${it.hp}` : '') + (it.spd ? ` 👢+${it.spd}%` : '') + (it.crit ? ` 💥${it.crit}%` : '');
+// Listelerde kısa gösterim: temel istatistik + bonus sayısı (✦2)
+const itemTag = it => itemStat(it) + (it.mods && it.mods.length ? ` ✦${it.mods.length}` : '');
+// Ayrıntı kutusu için bonus satırları
+const modLines = it => (it.mods || []).map(m => `${t('m_' + m.k)} ${fmtMod(m.k, m.v)}`);
+
+// Bir eşyanın bir istatistiği: temel değer + aynı anahtardaki bonuslar
+const statOf = (it, k) => (it[k] || 0) + (it.mods || []).reduce((a, m) => a + (m.k === k ? m.v : 0), 0);
 // Takılı eşyalardan gelen toplam bonuslar
-const gearHp = () => Object.values(State.equip).reduce((a, it) => a + (it.hp || 0), 0);
-const gearSpd = () => Object.values(State.equip).reduce((a, it) => a + (it.spd || 0), 0);
-const gearCrit = () => Object.values(State.equip).reduce((a, it) => a + (it.crit || 0), 0);
+const gearSum = k => Object.values(State.equip).reduce((a, it) => a + statOf(it, k), 0);
+const gearHp = () => gearSum('hp');
+const gearMp = () => gearSum('mp');
+const gearSpd = () => gearSum('spd');
+const gearCrit = () => Math.min(75, gearSum('crit'));
+const gearDmg = () => gearSum('dmg');
+const gearDef = () => gearSum('def');
+const gearAs = () => Math.min(100, gearSum('as'));       // saldırı hızı %: bekleme süresi / (1 + as/100)
+const gearRegen = () => Math.round(gearSum('regen') * 10) / 10;
 const maxHpTotal = () => State.maxHp + gearHp();   // State.maxHp = seviyeden gelen taban can
-const gearDmg = () => (State.equip.weapon && State.equip.weapon.dmg) || 0;
-const gearDef = () => Object.values(State.equip).reduce((a, it) => a + (it.def || 0), 0);
-const itemRank = it => RARITIES.indexOf(it.rarity) * 1000 + it.ilvl;
+const maxMpTotal = () => State.maxMp + gearMp();   // State.maxMp = seviyeden gelen taban mana
+// Otomatik takma ve çanta temizliği için değer: nadirlik > eşya seviyesi > bonus sayısı
+const itemRank = it => RARITIES.indexOf(it.rarity) * 1000 + it.ilvl * 10 + (it.mods ? it.mods.length : 0);
 
 // ===== js/data/world.js =====
 // Dünya sabitleri ve izometrik projeksiyon.
@@ -152,6 +198,16 @@ const BAL = {
   dmgPerLevel: 2,       // seviye başına ek saldırı hasarı
   defK: 25,             // savunma formülü: azalma = def / (def + defK). def 10 -> %29, def 25 -> %50
   critMul: 2,           // kritik vuruş çarpanı (yüzüklerin şansı itemlerde)
+  hpRegen: 0.5,         // saniyede taban can yenileme (eşya bonusu ✚ bunun üstüne eklenir)
+  mpRegen: 4,           // saniyede mana yenileme
+  // İksirler: düşman öldürdükçe dolar, bölüm geçince ve boss ölünce tamamen dolar
+  flaskMax: 3,          // her iksirin en fazla şarjı
+  flaskPerKill: 0.25,   // düşman başına kazanılan şarj (4 düşman = 1 iksir)
+  flaskHeal: 0.4,       // can iksiri: maksimum canın %40'ı
+  flaskMana: 0.5,       // mana iksiri: maksimum mananın %50'si
+  flaskTime: 1.5,       // iksirin etkisini yaydığı süre (sn)
+  // Eşya bonusları: [en az, en çok] bonus sayısı -> Normal, Büyülü, Nadir
+  modCount: [[0, 0], [1, 2], [3, 4]],
   // Düşmanlar
   mobHpBase: 30, mobHpPerLevel: 6,   // normal düşman canı = base + perLevel * oyuncu seviyesi (tür ve bölüm çarpanı ayrıca)
   mobDmgPerLevel: 0.10,              // oyuncu seviyesi başına düşman hasar artışı (Sv.11 -> 2 kat)
@@ -202,7 +258,8 @@ const zoneMul = z => 1 + BAL.zoneStep * z;
 // Oyun durumu (State) ve dokunmatik/klavye girdisi (Controls).
 // Sahneler arası paylaşılan veri. Joystick/butonlar Controls'a yazar, oyun okur.
 
-const Controls = { x: 0, y: 0, attack: false, special: false };
+// flaskHp / flaskMp: iksir düğmesine basıldı (tek seferlik; oyun okuyunca sıfırlar)
+const Controls = { x: 0, y: 0, attack: false, special: false, flaskHp: false, flaskMp: false };
 
 const State = {};
 function resetState() {
@@ -210,7 +267,9 @@ function resetState() {
     hp: 100, maxHp: 100, mp: 50, maxMp: 50,
     xp: 0, xpNext: 50, level: 1,
     inv: [], equip: {}, toast: '', toastColor: '#fff', toastT: 0,
-    spFrac: 1, dead: false, zone: 0
+    spFrac: 1, dead: false, zone: 0,
+    flask: { hp: BAL.flaskMax, mp: BAL.flaskMax },   // iksir şarjları (ondalıklı: 2.5 = 2 dolu + yarım)
+    flaskT: { hp: 0, mp: 0 }                          // içilen iksirin kalan etki süresi
   });
 }
 resetState();
@@ -251,7 +310,23 @@ function rollItem(level, cls = CHAR, boss = false) {
   else r = Math.random() < 0.7 ? 0 : 1;
   const pool = ITEMS.filter(d => d.r === r && (!d.cls || d.cls.includes(cls)));
   const def = Phaser.Utils.Array.GetRandom(pool);
-  return { ...def, rarity: RARITIES[r], ilvl: level };
+  const [lo, hi] = BAL.modCount[r];
+  const n = lo + Math.floor(Math.random() * (hi - lo + 1));
+  return { ...def, rarity: RARITIES[r], ilvl: level, mods: rollMods(def.slot, n, level),
+    pre: r === 2 ? 1 + Math.floor(Math.random() * 5) : 0 };   // nadir eşyaya isim sıfatı (p1..p5)
+}
+
+// Yuvaya uygun, birbirinden farklı n bonus seçer ve değerlerini eşya seviyesine göre atar.
+function rollMods(slot, n, level) {
+  const keys = (SLOT_MODS[slot] || []).slice();
+  Phaser.Utils.Array.Shuffle(keys);
+  return keys.slice(0, n).map(k => {
+    const m = MODS[k];
+    let v = (m.lo + m.per * level) * (0.6 + 0.4 * Math.random());
+    v = m.dec ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v));
+    if (m.cap) v = Math.min(v, m.cap);
+    return { k, v };
+  });
 }
 
 // ===== js/core/gear.js =====
@@ -309,6 +384,14 @@ const Sfx = {
         f.frequency.setValueAtTime(2500, now); f.frequency.exponentialRampToValueAtTime(700, now + len);
         g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + len);
         src.connect(f); f.connect(g); src.start(now);
+      } else if (kind === 'drink') {   // iksir: yükselen iki "bloop"
+        for (let i = 0; i < 2; i++) {
+          const o = c.createOscillator(), t0 = now + i * 0.09;
+          o.type = 'sine';
+          o.frequency.setValueAtTime(300 + i * 160, t0); o.frequency.exponentialRampToValueAtTime(700 + i * 200, t0 + 0.08);
+          o.connect(g); o.start(t0); o.stop(t0 + 0.1);
+        }
+        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       } else {
         const o = c.createOscillator();
         o.type = 'sawtooth';
@@ -516,11 +599,18 @@ const Save = {
   hasProgress() { return State.level > 1 || State.xp > 0 || State.inv.length > 0 || Object.keys(State.equip).length > 0; },
 
   snapshot() {
-    const pack = it => ({ id: it.id, ilvl: it.ilvl });
+    // m: bonuslar [[anahtar, değer], ...], p: nadir isim sıfatı. Eski kayıtlarda yoktur (bonussuz yüklenir).
+    const pack = it => {
+      const o = { id: it.id, ilvl: it.ilvl };
+      if (it.mods && it.mods.length) o.m = it.mods.map(m => [m.k, m.v]);
+      if (it.pre) o.p = it.pre;
+      return o;
+    };
     const equip = {};
     for (const k in State.equip) equip[k] = pack(State.equip[k]);
     return { v: this.VERSION, cls: CHAR, level: State.level, xp: State.xp, xpNext: State.xpNext,
-      maxHp: State.maxHp, maxMp: State.maxMp, zone: State.zone, inv: State.inv.map(pack), equip, t: Date.now() };
+      maxHp: State.maxHp, maxMp: State.maxMp, zone: State.zone, inv: State.inv.map(pack), equip,
+      flask: { hp: State.flask.hp, mp: State.flask.mp }, t: Date.now() };
   },
   write() {
     if (this.noWrite || State.dead || !this.hasProgress()) return;
@@ -535,13 +625,17 @@ const Save = {
     if (!d || d.cls !== CHAR) return false;
     const mk = o => {
       const def = ITEMS.find(i => i.id === o.id);
-      return def ? { ...def, rarity: RARITIES[def.r], ilvl: o.ilvl } : null;
+      if (!def) return null;
+      const mods = (o.m || []).filter(([k]) => MODS[k]).map(([k, v]) => ({ k, v }));
+      return { ...def, rarity: RARITIES[def.r], ilvl: o.ilvl, mods, pre: o.p || 0 };
     };
     Object.assign(State, { level: d.level, xp: d.xp, xpNext: d.xpNext, maxHp: d.maxHp, maxMp: d.maxMp, zone: d.zone || 0 });
     State.hp = State.maxHp; State.mp = State.maxMp;
     State.inv = d.inv.map(mk).filter(Boolean);
     for (const k in d.equip) { const it = mk(d.equip[k]); if (it) State.equip[k] = it; }
-    State.hp = maxHpTotal();   // kask bonusu dahil tam can
+    State.hp = maxHpTotal();   // eşya bonusları dahil tam can ve mana
+    State.mp = maxMpTotal();
+    if (d.flask) for (const k of ['hp', 'mp']) if (typeof d.flask[k] === 'number') State.flask[k] = Math.min(BAL.flaskMax, Math.max(0, d.flask[k]));
     return true;
   },
 
@@ -897,7 +991,7 @@ class GameScene extends Phaser.Scene {
       sprite: this.add.sprite(0, 0, CHARS[CHAR].tex).setOrigin(0.5, 0.875) };
     this.spawnT = 0;
     this.fx = this.add.graphics().setDepth(1e6);
-    this.keys = this.input.keyboard.addKeys('W,Q,UP,DOWN,LEFT,RIGHT');
+    this.keys = this.input.keyboard.addKeys('W,Q,UP,DOWN,LEFT,RIGHT,ONE,TWO');   // 1 = can iksiri, 2 = mana iksiri
     this.loadZone(State.zone);   // harita, meşaleler ve ilk düşmanlar game-zones.js içinde
 
     this.cameras.main.startFollow(this.p.sprite, true, 0.12, 0.12);
@@ -1044,7 +1138,7 @@ class GameScene extends Phaser.Scene {
   }
   // ---------- Oyuncu ----------
   attack() {
-    const p = this.p, C = CHARS[CHAR]; p.atkCd = C.cd; Sfx.play('attack');
+    const p = this.p, C = CHARS[CHAR]; p.atkCd = C.cd / (1 + gearAs() / 100); Sfx.play('attack');   // ⚡ saldırı hızı bonusu
     if (C.ranged) return this.shoot(C);
     const reach = { x: p.x + p.face.x * 26, y: p.y + p.face.y * 26 };
     this.fxCircle(reach.x, reach.y, 24, 0xffffff);
@@ -1092,6 +1186,26 @@ class GameScene extends Phaser.Scene {
     const p = this.p, C = CHARS[CHAR]; p.spCd = C.spCd; State.mp -= C.spCost; Sfx.play('special');
     this.startSkill(C);
   }
+  // ---------- İksirler ----------
+  // En az 1 dolu şarj varsa ve o iksir şu an etkide değilse içilir; etkisi BAL.flaskTime saniyeye yayılır.
+  drinkFlask(k) {
+    const f = State.flask;
+    if (f[k] < 1 || State.flaskT[k] > 0) return;
+    f[k] -= 1; State.flaskT[k] = BAL.flaskTime;
+    Sfx.play('drink');
+    this.fxCircle(this.p.x, this.p.y, 30, k === 'hp' ? 0xff4444 : 0x4a7bff);
+  }
+  updateFlasks(dt) {
+    const T = State.flaskT;
+    if (T.hp > 0) { const s = Math.min(dt, T.hp); T.hp -= dt; State.hp = Math.min(maxHpTotal(), State.hp + BAL.flaskHeal * maxHpTotal() * s / BAL.flaskTime); }
+    if (T.mp > 0) { const s = Math.min(dt, T.mp); T.mp -= dt; State.mp = Math.min(maxMpTotal(), State.mp + BAL.flaskMana * maxMpTotal() * s / BAL.flaskTime); }
+    if (T.hp < 0) T.hp = 0; if (T.mp < 0) T.mp = 0;
+  }
+  // Düşman ölünce şarj kazanılır (amt = BAL.flaskMax tamamen doldurur)
+  fillFlasks(amt) {
+    for (const k of ['hp', 'mp']) State.flask[k] = Math.min(BAL.flaskMax, State.flask[k] + amt);
+  }
+
   hurtPlayer(dmg) {
     const def = gearDef();   // savunma gelen hasarı yüzde olarak düşürür: def / (def + defK)
     dmg = Math.max(1, Math.round(dmg * (1 - def / (def + BAL.defK))));
@@ -1122,9 +1236,13 @@ class GameScene extends Phaser.Scene {
       }
       if ((Controls.attack || k.Q.isDown) && p.atkCd <= 0) this.attack();
       if ((Controls.special || k.W.isDown) && p.spCd <= 0 && State.mp >= CHARS[CHAR].spCost) this.special();
-      State.mp = Math.min(State.maxMp, State.mp + 4 * dt);
-      State.hp = Math.min(maxHpTotal(), State.hp + 0.5 * dt);
+      if (Controls.flaskHp || Phaser.Input.Keyboard.JustDown(k.ONE)) this.drinkFlask('hp');
+      if (Controls.flaskMp || Phaser.Input.Keyboard.JustDown(k.TWO)) this.drinkFlask('mp');
+      State.mp = Math.min(maxMpTotal(), State.mp + BAL.mpRegen * dt);
+      State.hp = Math.min(maxHpTotal(), State.hp + (BAL.hpRegen + gearRegen()) * dt);
+      this.updateFlasks(dt);
     }
+    Controls.flaskHp = false; Controls.flaskMp = false;
     if (p.skill && !State.dead) { // süreli yetenekler
       const sk = p.skill; sk.t -= dt; sk.tick -= dt;
       if (CHAR === 'warrior') {
@@ -1169,7 +1287,7 @@ class GameScene extends Phaser.Scene {
     for (let i = this.drops.length - 1; i >= 0; i--) {
       const dr = this.drops[i];
       if (!State.dead && Math.hypot(dr.x - p.x, dr.y - p.y) < 22) {
-        State.inv.push(dr.item); equipItem(dr.item, true); trimBag(); this.toast(`${t(dr.item.rarity.key)}: ${itemName(dr.item)}${itemStat(dr.item)}`, dr.item.rarity.css);
+        State.inv.push(dr.item); equipItem(dr.item, true); trimBag(); this.toast(`${t(dr.item.rarity.key)}: ${itemName(dr.item)}${itemTag(dr.item)}`, dr.item.rarity.css);
         dr.sprite.destroy(); this.drops.splice(i, 1);
       }
     }
@@ -1256,6 +1374,7 @@ Object.assign(GameScene.prototype, {
   nextZone() {
     this.cameras.main.flash(350, 170, 110, 255);
     Sfx.play('special');
+    this.fillFlasks(BAL.flaskMax);   // yeni bölüme iksirler dolu girilir
     this.loadZone(State.zone + 1);
     Save.write();
   }
@@ -1319,10 +1438,12 @@ Object.assign(GameScene.prototype, {
     State.xp += e.xp || 20;
     while (State.xp >= State.xpNext) {
       State.xp -= State.xpNext; State.level++; State.xpNext = Math.floor(State.xpNext * 1.4);
-      State.maxHp += BAL.hpPerLevel; State.maxMp += BAL.mpPerLevel; State.hp = maxHpTotal(); State.mp = State.maxMp;
+      State.maxHp += BAL.hpPerLevel; State.maxMp += BAL.mpPerLevel; State.hp = maxHpTotal(); State.mp = maxMpTotal();
       this.toast(`${t('levelUp')} ${State.level}!`, '#ffffff'); this.fxCircle(this.p.x, this.p.y, 70, 0xffffaa);
       if (State.level % 5 === 0) this.spawnBoss(State.level / 5);
     }
+    // İksir şarjı: boss hepsini doldurur, çağrılan (minion) düşman yarım şarj verir
+    this.fillFlasks(e.boss ? BAL.flaskMax : e.minion ? BAL.flaskPerKill / 2 : BAL.flaskPerKill);
     if (e.boss) this.openPortal(e.x, e.y);
     if (!e.minion && (e.boss || Math.random() < 0.4)) {
       const item = rollItem(State.level, CHAR, !!e.boss);
@@ -1520,6 +1641,9 @@ class UIScene extends Phaser.Scene {
     this.toast = this.add.text(0, 40, '', { ...f, fontSize: '16px' }).setOrigin(0.5, 0).setDepth(6);
     this.lblA = this.add.text(0, 0, '⚔', { ...f, fontSize: '30px' }).setOrigin(0.5).setDepth(6);
     this.lblS = this.add.text(0, 0, '✦', { ...f, fontSize: '24px' }).setOrigin(0.5).setDepth(6);
+    // İksir düğmelerinin üstündeki şarj sayısı
+    this.fhTx = this.add.text(0, 0, '', { ...f, fontSize: '15px' }).setOrigin(0.5).setDepth(6);
+    this.fmTx = this.add.text(0, 0, '', { ...f, fontSize: '15px' }).setOrigin(0.5).setDepth(6);
     this.dead = this.add.text(0, 0, 'ÖLDÜN\nYeniden başlamak için dokun',
       { ...f, fontSize: '22px', align: 'center' }).setOrigin(0.5).setDepth(6).setVisible(false);
 
@@ -1541,6 +1665,8 @@ class UIScene extends Phaser.Scene {
       if (d(p.x, p.y, L.rx -26, L.top + 72) <= 26) { toggleSettings(this); }
       else if (d(p.x, p.y, L.rx -76, L.top + 72) <= 26) { toggleItems(this); }
       else if (this.showFs() && d(p.x, p.y, L.rx -126, L.top + 72) <= 26) { FS.request('enter'); }
+      else if (d(p.x, p.y, L.fh.x, L.fh.y) <= L.fh.r * 1.4) { Controls.flaskHp = true; }
+      else if (d(p.x, p.y, L.fm.x, L.fm.y) <= L.fm.r * 1.4) { Controls.flaskMp = true; }
       else if (d(p.x, p.y, L.a.x, L.a.y) <= L.a.r * 1.2) { Controls.attack = true; this.btn.a = p.id; }
       else if (d(p.x, p.y, L.s.x, L.s.y) <= L.s.r * 1.3) { Controls.special = true; this.btn.s = p.id; }
       else if (p.x < L.w * 0.55 && this.js.id === null) {
@@ -1577,9 +1703,13 @@ class UIScene extends Phaser.Scene {
     const top = (portrait ? 40 : 8) + SAFE.top, bot = (portrait ? 28 : 8) + SAFE.bottom;
     // Yatay iPhone'da çentik sol/sağ kenardadır: lx = sol iç kenar, rx = sağ iç kenar
     const lx = SAFE.left, rx = w - SAFE.right;
+    const ax = rx - R * 1.9, ay = h - R * 1.9 - bot;
     return {
       w, h, jr, top, lx, rx,
-      a: { x: rx - R * 1.9, y: h - R * 1.9 - bot, r: R },
+      a: { x: ax, y: ay, r: R },
+      // İksirler: saldırı düğmesinin üstünde, solda can (kırmızı), sağda mana (mavi)
+      fh: { x: ax - R * 0.68, y: ay - R * 1.75, r: R * 0.42 },
+      fm: { x: ax + R * 0.68, y: ay - R * 1.75, r: R * 0.42 },
       s: { x: rx - R * 4.1, y: h - R * 1.2 - bot, r: R * 0.72 },
       jd: { x: lx + jr * 1.8, y: h - jr * 1.8 - bot }
     };
@@ -1600,7 +1730,7 @@ class UIScene extends Phaser.Scene {
     };
     const T = L.top;
     bar(T + 30, 14, State.hp / maxHpTotal(), 0xb22a2a);
-    bar(T + 48, 14, State.mp / State.maxMp, 0x2a5ab2);
+    bar(T + 48, 14, State.mp / maxMpTotal(), 0x2a5ab2);
     bar(T + 66, 6, State.xp / State.xpNext, 0x9a7bd0);
     this.lvl.setPosition(X, T + 8).setText(`${t('lv')} ${State.level}  HP ${Math.ceil(State.hp)}/${maxHpTotal()}  MP ${Math.floor(State.mp)}`);
     this.bag.setPosition(L.rx -12, T + 8).setText(`${t('bag')}: ${State.inv.length}`);
@@ -1626,7 +1756,20 @@ class UIScene extends Phaser.Scene {
       g.lineStyle(4, 0x6f9bff, 0.9).beginPath()
         .arc(L.s.x, L.s.y, L.s.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * State.spFrac).strokePath();
     }
-    g.fillStyle(0x000000, 0.5).fillCircle(L.rx -26, T + 72, 20);
+    // İksirler: dolu şarj varsa parlak; dış halka bir sonraki şarjın dolma oranı; içilirken beyaz halka
+    const flask = (F, k, col, tx) => {
+      const n = State.flask[k], full = Math.floor(n + 1e-6), part = n - full;
+      g.fillStyle(col, full >= 1 ? 0.75 : 0.2).fillCircle(F.x, F.y, F.r);
+      g.lineStyle(2, 0xffffff, State.flaskT[k] > 0 ? 0.95 : 0.35).strokeCircle(F.x, F.y, F.r);
+      if (full < BAL.flaskMax && part > 0.01) {
+        g.lineStyle(3, col, 1).beginPath().arc(F.x, F.y, F.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part).strokePath();
+      }
+      tx.setPosition(F.x, F.y).setText(String(full)).setAlpha(full >= 1 ? 1 : 0.5);
+    };
+    flask(L.fh, 'hp', 0xc22a2a, this.fhTx);
+    flask(L.fm, 'mp', 0x2a5ac2, this.fmTx);
+
+    g.fillStyle(0x000000, 0.5).fillCircle(L.rx - 26, T + 72, 20);
     g.lineStyle(2, 0xffffff, 0.35).strokeCircle(L.rx -26, T + 72, 20);
     this.gear.setPosition(L.rx -26, T + 72);
     g.fillStyle(0x000000, 0.5).fillCircle(L.rx -76, T + 72, 20);
@@ -1712,21 +1855,42 @@ class SettingsScene extends Phaser.Scene {
 }
 
 // ===== js/scenes/items-menu.js =====
-// Eşya menüsü (K).
-// Eşya menüsü: karakter önizlemesi, takılı eşyalar (dokun = çıkar) ve çanta (dokun = tak). Sabit 360x440 tasarım alanı, ekrana sığdırılmak için zoom edilir.
+// Eşya menüsü (K / 🎒).
+// Karakter önizlemesi, takılı eşyalar ve çanta. Bir eşyaya ilk dokunuş ayrıntılarını (bonuslarını) gösterir,
+// aynı eşyaya ikinci dokunuş takar (çantadaysa) veya çıkarır (takılıysa).
+// İki düzen var: yatay ekranda geniş (660x350, solda karakter, sağda çanta), dikeyde dar (360x500).
+// Tasarım koordinatları sabit; kamera zoom'u ile ekrana sığdırılır. Ekran dönünce sahne yeniden kurulur.
+const ITEMS_LAYOUT = {
+  wide: { W: 660, H: 350, title: -156, stats: [-318, -136], pv: [-270, -22, 2.2],
+    eq: [-205, -122, 22, 200], bagLbl: [12, -136], bag: [12, 172, -114, 22, 156], bagFont: '11px',
+    box: [0, 72, 644, 74], close: 145 },
+  tall: { W: 360, H: 500, title: -232, stats: [-170, -212], pv: [-125, -68, 2.4],
+    eq: [-62, -188, 24, 228], bagLbl: [-170, -42], bag: [-170, 4, -20, 22, 166], bagFont: '10px',
+    box: [0, 152, 344, 84], close: 222 }
+};
+
 class ItemsScene extends Phaser.Scene {
   constructor() { super('Items'); }
   create() {
     const f = { fontFamily: 'monospace', color: '#fff', stroke: '#000', strokeThickness: 3 };
+    this.wide = this.scale.width > this.scale.height;
+    const P = this.P = ITEMS_LAYOUT[this.wide ? 'wide' : 'tall'];
     this.f = f; this.dyn = []; this.gear = {};
+    this.sel = this.keepSel ? this.sel : null;   // sadece ekran dönünce seçim korunur
+    this.keepSel = false;
     this.add.rectangle(0, 0, 6000, 6000, 0x000000, 0.8);
-    this.add.rectangle(0, 0, 360, 440, 0x15131c, 0.97).setStrokeStyle(2, 0x8a2b2b);
-    this.title = this.add.text(0, -203, '', { ...f, fontSize: '18px' }).setOrigin(0.5);
-    this.pv = this.add.sprite(-105, -45, CHARS[CHAR].tex).setOrigin(0.5, 0.875).setScale(2.6).setDepth(2);
-    this.bagLbl = this.add.text(-170, -8, '', { ...f, fontSize: '12px' });
-    this.stats = this.add.text(-170, -192, '', { ...f, fontSize: '12px', color: '#ffd23f' });
-    const cb = this.add.rectangle(0, 190, 200, 34, 0x2a2733).setStrokeStyle(2, 0x8a2b2b).setInteractive({ useHandCursor: true });
-    this.closeTx = this.add.text(0, 190, '', { ...f, fontSize: '16px' }).setOrigin(0.5);
+    this.add.rectangle(0, 0, P.W, P.H, 0x15131c, 0.97).setStrokeStyle(2, 0x8a2b2b);
+    this.title = this.add.text(0, P.title, '', { ...f, fontSize: '18px' }).setOrigin(0.5);
+    this.stats = this.add.text(P.stats[0], P.stats[1], '', { ...f, fontSize: '11px', color: '#ffd23f' });
+    this.pv = this.add.sprite(P.pv[0], P.pv[1], CHARS[CHAR].tex).setOrigin(0.5, 0.875).setScale(P.pv[2]).setDepth(2);
+    this.bagLbl = this.add.text(P.bagLbl[0], P.bagLbl[1], '', { ...f, fontSize: '12px' });
+    // Ayrıntı kutusu
+    const [bx, by, bw, bh] = P.box, left = bx - bw / 2 + 8, top = by - bh / 2 + 6;
+    this.add.rectangle(bx, by, bw, bh, 0x0d0c12, 1).setStrokeStyle(1, 0x4a4458);
+    this.dName = this.add.text(left, top, '', { ...f, fontSize: '12px', wordWrap: { width: bw - 16 } });
+    this.dBody = this.add.text(left, top + 18, '', { ...f, fontSize: '11px', color: '#dddddd', wordWrap: { width: bw - 16 }, lineSpacing: 2 });
+    const cb = this.add.rectangle(0, P.close, 200, 34, 0x2a2733).setStrokeStyle(2, 0x8a2b2b).setInteractive({ useHandCursor: true });
+    this.closeTx = this.add.text(0, P.close, '', { ...f, fontSize: '16px' }).setOrigin(0.5);
     cb.on('pointerdown', () => toggleItems(this));
     this.fit();
     this.scale.on('resize', this.fit, this);
@@ -1734,29 +1898,59 @@ class ItemsScene extends Phaser.Scene {
     this.refresh();
   }
   fit() {
-    this.cameras.main.setZoom(Math.min(this.scale.width / 380, this.scale.height / 450, 1.4)).centerOn(0, 0);
+    // Ekran yönü değiştiyse diğer düzene geç
+    if ((this.scale.width > this.scale.height) !== this.wide) { this.keepSel = true; this.scene.restart(); return; }
+    const P = this.P;
+    this.cameras.main.setZoom(Math.min(this.scale.width / (P.W + 16), this.scale.height / (P.H + 12), 1.4)).centerOn(0, 0);
+  }
+  // Dokunma: ilk dokunuş seçer, seçili eşyaya ikinci dokunuş takar / çıkarır
+  tap(it, slot) {
+    if (this.sel && this.sel.it === it) {
+      if (slot) unequipSlot(slot); else equipItem(it, false);
+      this.sel = null;
+    } else this.sel = { it, slot };
+    this.refresh();
+  }
+  detail() {
+    const s = this.sel;
+    if (!s || !(s.slot ? State.equip[s.slot] === s.it : State.inv.includes(s.it))) {
+      this.sel = null;
+      this.dName.setText('').setColor('#ffffff');
+      this.dBody.setText(t('tapHint'));
+      return;
+    }
+    const it = s.it, base = itemStat(it).trim();
+    this.dName.setText(`${itemName(it)} · ${t(it.rarity.key)} · ${t('ilvl')} ${it.ilvl}`).setColor(it.rarity.css);
+    const mods = modLines(it);
+    this.dBody.setText([(base ? base + '   ' : '') + mods.join('   '), s.slot ? t('tapUnequip') : t('tapEquip')].join('\n'));
   }
   refresh() {
     this.dyn.forEach(o => o.destroy()); this.dyn = [];
-    const f = this.f;
+    const f = this.f, P = this.P, sel = this.sel && this.sel.it;
     this.title.setText(`${t('items')} - ${t('hero_' + CHAR)}`);
     this.closeTx.setText(t('close'));
+    const mark = it => (it === sel ? '▶ ' : '');
+    const [ex, ey, estep, ew] = P.eq;
     ['weapon', 'offhand', 'head', 'body', 'feet', 'ring'].forEach((slot, i) => {
       const it = State.equip[slot];
-      const tx = this.add.text(-40, -170 + i * 26, `${t('slot_' + slot)}: ${it ? itemName(it) + itemStat(it) : '-'}`,
-        { ...f, fontSize: '11px', color: it ? it.rarity.css : '#777777', padding: { y: 4 } }).setInteractive({ useHandCursor: true });
-      tx.on('pointerdown', () => { unequipSlot(slot); this.refresh(); });
+      const tx = this.add.text(ex, ey + i * estep, `${it ? mark(it) : ''}${t('slot_' + slot)}: ${it ? itemName(it) + itemTag(it) : '-'}`,
+        { ...f, fontSize: '11px', color: it ? it.rarity.css : '#777777', padding: { y: 4 }, fixedWidth: ew });
+      if (it) tx.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tap(it, slot));
       this.dyn.push(tx);
     });
     this.bagLbl.setText(`${t('bag')} (${State.inv.length}/${BAG_MAX})`);
-    this.stats.setText(`⚔ +${gearDmg()}   🛡 +${gearDef()}`);
+    const sp = gearSpd(), as = gearAs(), cr = gearCrit(), rg = gearRegen();
+    this.stats.setText(`⚔+${gearDmg()} 🛡+${gearDef()} ❤+${gearHp()} 💧+${gearMp()}` +
+      (as ? ` ⚡${as}%` : '') + (cr ? ` 💥${cr}%` : '') + (sp ? ` 👢${sp}%` : '') + (rg ? ` ✚${rg}/s` : ''));
+    const [bx1, bx2, by0, bstep, bw] = P.bag;
     State.inv.forEach((it, i) => {
-      const tx = this.add.text(i < 6 ? -170 : 10, 18 + (i % 6) * 24, itemName(it) + itemStat(it),
-        { ...f, fontSize: '11px', color: it.rarity.css, padding: { y: 4 } }).setInteractive({ useHandCursor: true });
-      tx.on('pointerdown', () => { equipItem(it, false); this.refresh(); });
+      const tx = this.add.text(i < 6 ? bx1 : bx2, by0 + (i % 6) * bstep, mark(it) + itemName(it) + itemTag(it),
+        { ...f, fontSize: P.bagFont, color: it.rarity.css, padding: { y: 4 }, fixedWidth: bw }).setInteractive({ useHandCursor: true });
+      tx.on('pointerdown', () => this.tap(it, null));
       this.dyn.push(tx);
     });
-    syncGear(this, this.gear, this.pv, 2.6, 1, 5);
+    this.detail();
+    syncGear(this, this.gear, this.pv, P.pv[2], 1, 5);
   }
 }
 
